@@ -1,0 +1,24 @@
+{
+  "source": "code-archive",
+  "project": "Our Little Space",
+  "capabilities": [
+    { "capability": "application code and routes", "source": "Vite/React app archive", "outcome": "migrate", "status": "pending", "next_action": "Port the complete app into the Lovable web app and verify its routes and behavior." },
+    { "capability": "database schema", "source": "Supabase SQL migrations 0001_init.sql and 0002_album_defaults.sql", "outcome": "migrate", "status": "pending", "next_action": "Apply the schema, functions, triggers, grants, RLS policies, and realtime configuration to Lovable Cloud." },
+    { "capability": "application records", "source": "Existing Supabase database; no record export in the archive", "outcome": "migrate", "status": "pending", "next_action": "Request sanitized table exports after the preview; do not claim existing records were imported." },
+    { "capability": "user identities and profiles", "source": "Supabase Auth and members table; no user export in the archive", "outcome": "migrate", "status": "pending", "next_action": "Request identity/profile exports after the preview and verify email ownership before linking accounts." },
+    { "capability": "authorization", "source": "Database RLS, membership/admin functions, and three-member limit", "outcome": "migrate", "status": "pending", "next_action": "Preserve and verify the member-only and administrator-only access rules in Lovable Cloud." },
+    { "capability": "uploaded file bytes", "source": "Private Supabase Storage; no object export in the archive", "outcome": "migrate", "status": "pending", "next_action": "Request the storage objects separately after the preview; metadata alone does not include file bytes." },
+    { "capability": "storage provider", "source": "Supabase Storage private media bucket", "outcome": "replace with Lovable Cloud storage", "status": "pending", "next_action": "Create a private media bucket and preserve signed-URL access and owner-scoped paths." },
+    { "capability": "email provider", "source": "Resend invitation and password-recovery email delivery", "outcome": "preserve", "status": "pending", "next_action": "Keep the Resend integration and request its credentials securely before live email verification." },
+    { "capability": "authentication provider", "source": "Supabase Auth invite-only email/password flow", "outcome": "replace with Lovable Cloud Auth", "status": "pending", "next_action": "Preserve invitation-only onboarding, password recovery, and member identity checks." },
+    { "capability": "public endpoints", "source": "invite and recover Edge Functions", "outcome": "migrate", "status": "pending", "next_action": "Deploy both functions with server-side authorization, validation, generic recovery responses, and Resend delivery." },
+    { "capability": "auth callbacks", "source": "/join and /reset-password token flows", "outcome": "migrate", "status": "pending", "next_action": "Preserve invitation acceptance and recovery flows using Lovable Cloud Auth." },
+    { "capability": "webhooks", "source": "No webhook handlers detected", "outcome": "not applicable", "status": "not_applicable", "next_action": "None detected in the supplied archive." },
+    { "capability": "scheduled jobs", "source": "No scheduled jobs detected", "outcome": "not applicable", "status": "not_applicable", "next_action": "None detected in the supplied archive." },
+    { "capability": "AI features", "source": "No AI integration detected", "outcome": "not applicable", "status": "not_applicable", "next_action": "None detected in the supplied archive." },
+    { "capability": "payments", "source": "No payment integration detected", "outcome": "not applicable", "status": "not_applicable", "next_action": "None detected in the supplied archive." },
+    { "capability": "secrets and configuration", "source": "Resend credentials, APP_URL, one-time bootstrap secret, and Supabase URL/key variables", "outcome": "preserve required capabilities; replace platform configuration", "status": "pending", "next_action": "Use Lovable Cloud values for frontend connectivity, generate the bootstrap secret securely, and request Resend credentials when ready." },
+    { "capability": "cutover", "source": "No old deployment URL or connected provider project supplied", "outcome": "new Lovable project", "status": "pending", "next_action": "Verify the preview first; set production email links and publish only after configuration is complete." },
+    { "capability": "verification", "source": "Imported app and backend", "outcome": "verify", "status": "pending", "next_action": "Exercise routes, membership security, data writes, private uploads, invitations, recovery, and realtime behavior." }
+  ]
+}
