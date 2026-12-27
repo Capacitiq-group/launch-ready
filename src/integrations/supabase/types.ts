@@ -14,16 +14,617 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      album_media: {
+        Row: {
+          added_at: string
+          added_by: string
+          album_id: string
+          media_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          added_by?: string
+          album_id: string
+          media_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string
+          album_id?: string
+          media_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "album_media_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "album_media_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "album_media_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      albums: {
+        Row: {
+          cover_media_id: string | null
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          media_count: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cover_media_id?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          media_count?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cover_media_id?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          media_count?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "albums_cover_media_id_fkey"
+            columns: ["cover_media_id"]
+            isOneToOne: false
+            referencedRelation: "media_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "albums_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      email_logs: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          ip: string
+          kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          ip?: string
+          kind: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          ip?: string
+          kind?: string
+        }
+        Relationships: []
+      }
+      invitations: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          display_name: string
+          email: string
+          id: string
+          invited_by: string | null
+          role: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          display_name: string
+          email: string
+          id?: string
+          invited_by?: string | null
+          role?: string
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          display_name?: string
+          email?: string
+          id?: string
+          invited_by?: string | null
+          role?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitations_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      media_items: {
+        Row: {
+          caption: string
+          context: string
+          created_at: string
+          duration_seconds: number | null
+          height: number | null
+          id: string
+          kind: string
+          mime_type: string
+          owner_id: string
+          size_bytes: number
+          storage_path: string
+          thumbnail_path: string | null
+          width: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string
+          context?: string
+          created_at?: string
+          duration_seconds?: number | null
+          height?: number | null
+          id?: string
+          kind: string
+          mime_type: string
+          owner_id: string
+          size_bytes: number
+          storage_path: string
+          thumbnail_path?: string | null
+          width?: number | null
+        }
+        Update: {
+          caption?: string
+          context?: string
+          created_at?: string
+          duration_seconds?: number | null
+          height?: number | null
+          id?: string
+          kind?: string
+          mime_type?: string
+          owner_id?: string
+          size_bytes?: number
+          storage_path?: string
+          thumbnail_path?: string | null
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_items_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      member_preferences: {
+        Row: {
+          desktop_notifications: boolean
+          notify_albums: boolean
+          notify_media: boolean
+          notify_messages: boolean
+          notify_reactions: boolean
+          notify_replies: boolean
+          sound_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          desktop_notifications?: boolean
+          notify_albums?: boolean
+          notify_media?: boolean
+          notify_messages?: boolean
+          notify_reactions?: boolean
+          notify_replies?: boolean
+          sound_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          desktop_notifications?: boolean
+          notify_albums?: boolean
+          notify_media?: boolean
+          notify_messages?: boolean
+          notify_reactions?: boolean
+          notify_replies?: boolean
+          sound_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      member_read_state: {
+        Row: {
+          last_message_id: string | null
+          last_read_at: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_message_id?: string | null
+          last_read_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          last_message_id?: string | null
+          last_read_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_read_state_last_message_id_fkey"
+            columns: ["last_message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_read_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      members: {
+        Row: {
+          avatar_path: string | null
+          created_at: string
+          display_name: string
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_path?: string | null
+          created_at?: string
+          display_name: string
+          role?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_path?: string | null
+          created_at?: string
+          display_name?: string
+          role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      message_media: {
+        Row: {
+          media_id: string
+          message_id: string
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          media_id: string
+          message_id: string
+          position?: number
+        }
+        Update: {
+          media_id?: string
+          message_id?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_media_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_media_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          message_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          emoji: string
+          message_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          message_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_reactions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          client_ref: string | null
+          created_at: string
+          deleted_at: string | null
+          edited_at: string | null
+          id: string
+          reply_to_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          client_ref?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          reply_to_id?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          client_ref?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          reply_to_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_reply_to_id_fkey"
+            columns: ["reply_to_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          album_id: string | null
+          created_at: string
+          emoji: string | null
+          id: string
+          media_id: string | null
+          message_id: string | null
+          preview: string
+          read_at: string | null
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          album_id?: string | null
+          created_at?: string
+          emoji?: string | null
+          id?: string
+          media_id?: string | null
+          message_id?: string | null
+          preview?: string
+          read_at?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          album_id?: string | null
+          created_at?: string
+          emoji?: string | null
+          id?: string
+          media_id?: string | null
+          message_id?: string | null
+          preview?: string
+          read_at?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "notifications_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_invitation: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      delete_media: {
+        Args: { p_media_ids: string[] }
+        Returns: {
+          media_id: string
+          storage_path: string
+          thumbnail_path: string
+        }[]
+      }
+      delete_message: {
+        Args: { p_message_id: string }
+        Returns: {
+          media_id: string
+          storage_path: string
+          thumbnail_path: string
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_member: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mark_read: { Args: { p_message_id: string }; Returns: undefined }
+      post_message: {
+        Args: {
+          p_body: string
+          p_client_ref: string
+          p_media_ids?: string[]
+          p_reply_to_id?: string
+        }
+        Returns: {
+          body: string
+          client_ref: string | null
+          created_at: string
+          deleted_at: string | null
+          edited_at: string | null
+          id: string
+          reply_to_id: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "messages"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      service_email_exists: { Args: { p_email: string }; Returns: boolean }
+      service_require_role: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      service_user_id_by_email: { Args: { p_email: string }; Returns: string }
+      unread_count: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "member"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +751,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "member"],
+    },
   },
 } as const

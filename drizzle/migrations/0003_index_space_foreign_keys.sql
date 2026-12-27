@@ -1,0 +1,9 @@
+CREATE INDEX IF NOT EXISTS album_media_added_by_idx ON public.album_media (added_by);
+CREATE INDEX IF NOT EXISTS albums_cover_media_id_idx ON public.albums (cover_media_id);
+CREATE INDEX IF NOT EXISTS invitations_invited_by_idx ON public.invitations (invited_by);
+CREATE INDEX IF NOT EXISTS member_read_state_last_message_id_idx ON public.member_read_state (last_message_id);
+CREATE INDEX IF NOT EXISTS message_reactions_user_id_idx ON public.message_reactions (user_id);
+CREATE INDEX IF NOT EXISTS notifications_actor_id_idx ON public.notifications (actor_id);
+CREATE INDEX IF NOT EXISTS notifications_album_id_idx ON public.notifications (album_id);
+CREATE INDEX IF NOT EXISTS notifications_media_id_idx ON public.notifications (media_id);
+CREATE INDEX IF NOT EXISTS notifications_message_id_idx ON public.notifications (message_id);

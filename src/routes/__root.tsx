@@ -1,14 +1,22 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import {
+  useRouter,
   Outlet,
   Link,
   createRootRouteWithContext,
-  useRouter,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, type ReactNode } from "react";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/fraunces";
+import "@/legacy/theme.css";
+import { Toaster } from "sonner";
+import { AuthProvider } from "@/legacy/lib/auth";
+import { DataProvider } from "@/legacy/lib/data";
+import { registerAppPwa } from "@/legacy/lib/pwa";
+import type { AuthChangeEvent } from "@supabase/supabase-js";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -81,11 +89,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Our Little Space ♡" },
+      { name: "description", content: "A private little space for three people to chat and keep shared memories." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Our Little Space ♡" },
+      { property: "og:description", content: "A private little space for three people to chat and keep shared memories." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -95,7 +103,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -124,7 +134,29 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <RootProviders>
+        <Outlet />
+      </RootProviders>
     </QueryClientProvider>
+  );
+}
+
+function RootProviders({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const onIdentityChange = useCallback((event: AuthChangeEvent) => {
+    void router.invalidate();
+    if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+  }, [queryClient, router]);
+
+  useEffect(() => {
+    void registerAppPwa();
+  }, []);
+
+  return (
+    <AuthProvider onIdentityChange={onIdentityChange}>
+      <DataProvider>{children}</DataProvider>
+      <Toaster position="top-center" />
+    </AuthProvider>
   );
 }
