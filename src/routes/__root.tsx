@@ -89,6 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#fff9f8" },
       { title: "Our Little Space ♡" },
       { name: "description", content: "A private little space for three people to chat and keep shared memories." },
       { name: "author", content: "Lovable" },

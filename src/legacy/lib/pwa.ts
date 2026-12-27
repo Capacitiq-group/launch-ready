@@ -1,4 +1,4 @@
-const DELEGATED_PREVIEW_HOST = "";
+const DELEGATED_PREVIEW_HOST = "id-preview--bae1593b-69a8-47d3-aa8a-c7f1e2e3fd86.lovable.app";
 
 function isPreviewOrDevelopmentHost(hostname: string): boolean {
   return (
@@ -23,7 +23,7 @@ export async function registerAppPwa(): Promise<void> {
   const hostname = window.location.hostname.toLowerCase();
   const blocked = !import.meta.env.PROD || window.self !== window.top ||
     isPreviewOrDevelopmentHost(hostname) ||
-    (DELEGATED_PREVIEW_HOST !== "" && hostname === DELEGATED_PREVIEW_HOST) ||
+    hostname === DELEGATED_PREVIEW_HOST ||
     new URL(window.location.href).searchParams.get("sw") === "off";
 
   if (blocked) {

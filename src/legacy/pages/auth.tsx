@@ -11,7 +11,7 @@ import { errorMessage } from '../lib/utils';
 
 export function AuthShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-bg px-4 py-10">
+    <div className="auth-shell relative flex min-h-dvh items-center justify-center overflow-hidden bg-bg px-4 py-10">
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-pink/70 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-20 h-96 w-96 rounded-full bg-lavender/80 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute right-1/3 top-1/4 h-40 w-40 rounded-full bg-cream blur-2xl" />

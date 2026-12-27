@@ -59,6 +59,10 @@
   }
 }
 
+.auth-shell [class*="text-muted"] {
+  color: #766b74;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
