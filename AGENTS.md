@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Keep migrated Our Little Space UI and data helpers under `src/legacy` while TanStack route modules own URLs, so the import preserves its screens without restoring the source router.
+- Use Lovable Emails for invitation and password-recovery delivery, per the user's provider choice, instead of restoring the archive's Resend sender.
