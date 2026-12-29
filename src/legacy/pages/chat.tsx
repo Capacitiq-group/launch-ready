@@ -10,7 +10,6 @@ import {
 } from 'react';
 import {
   BarChart3,
-  Bell,
   Check,
   CheckCheck,
   ImagePlus,
@@ -1078,15 +1077,6 @@ export function ChatPage() {
         .ols-highlight-pop { animation: ols-pop 2.2s ease-out; border-radius: 16px; }
       `}</style>
 
-      {/* Header */}
-      <div style={{ padding: '18px 24px 14px', borderBottom: '1px solid #e6d5d9', background: '#fff9f8' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 600, color: '#3a3038', fontFamily: 'Georgia, "Times New Roman", serif' }}>Chat</h1>
-          <button type="button" aria-label="Notifications" style={{ border: 'none', background: 'transparent', color: '#5a4d57', cursor: 'pointer', padding: '6px', borderRadius: '999px' }}>
-            <Bell size={18} />
-          </button>
-        </div>
-      </div>
 
       {/* Pinned messages bar */}
       {activePins.some((p) => !messageById[p.message_id]?.deleted_at) ? (
