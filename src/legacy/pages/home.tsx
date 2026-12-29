@@ -10,13 +10,12 @@ import type { MediaItem } from '../lib/types';
 import { cx, firstWord, shortDate, snippet } from '../lib/utils';
 
 export function HomePage() {
-  const { me, members, memberById, mediaItems, albums, mediaById, unreadMessages } = useData();
+  const { me, members, memberById, mediaItems, unreadMessages } = useData();
   const latest = useLatestMessages(6);
   const [lightbox, setLightbox] = useState<{ items: MediaItem[]; index: number } | null>(null);
 
   const photos = useMemo(() => mediaItems.filter((i) => i.kind === 'image').slice(0, 8), [mediaItems]);
   const videos = useMemo(() => mediaItems.filter((i) => i.kind === 'video').slice(0, 4), [mediaItems]);
-  const recentAlbums = useMemo(() => albums.slice(0, 3), [albums]);
   const paths = useMemo(() => [...photos, ...videos].map((i) => i.thumbnail_path ?? i.storage_path), [photos, videos]);
   const urls = useSignedUrls(paths);
   const firstName = me ? firstWord(me.display_name) : 'there';
@@ -56,7 +55,7 @@ export function HomePage() {
         {[
           { to: '/chat', label: 'Chat', icon: MessageCircle, tone: 'bg-pink text-rose-ink' },
           { to: '/media', label: 'Media', icon: Images, tone: 'bg-lavender text-ink' },
-          { to: '/memories', label: 'Memories', icon: Sparkles, tone: 'bg-cream text-ink' },
+          { to: '/goals', label: 'Goals', icon: Sparkles, tone: 'bg-cream text-ink' },
           { to: '/search', label: 'Search', icon: Search, tone: 'bg-white text-ink border border-pink/60' },
         ].map((q) => (
           <Link key={q.to} to={q.to} className={cx('flex items-center gap-3 rounded-2xl px-4 py-3.5 shadow-soft transition hover:-translate-y-0.5', q.tone)}>
@@ -120,8 +119,8 @@ export function HomePage() {
         )}
       </section>
 
-      {/* Videos + albums */}
-      <div className="grid gap-8 lg:grid-cols-2">
+      {/* Videos */}
+      <div className="grid gap-8">
         <section>
           <SectionTitle
             title="Recent videos"
@@ -145,50 +144,9 @@ export function HomePage() {
             </div>
           )}
         </section>
-        <section>
-          <SectionTitle
-            title="Recently updated albums"
-            action={
-              albums.length ? (
-                <Link to="/memories?tab=albums" className="inline-flex items-center gap-1 text-sm font-semibold text-rose-ink hover:underline">
-                  All albums <ArrowRight className="h-4 w-4" />
-                </Link>
-              ) : undefined
-            }
-          />
-          {recentAlbums.length === 0 ? (
-            <Card className="flex items-center gap-3 p-6 text-sm text-muted">
-              <Images className="h-5 w-5 text-rose" /> No albums yet. Create one in Memories to gather photos around a moment.
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {recentAlbums.map((album) => (
-                <Link key={album.id} to={`/memories/albums/${album.id}`} className="flex items-center gap-4 rounded-2xl border border-white/70 bg-white/80 p-3 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
-                  <AlbumThumb cover={album.cover_media_id ? mediaById[album.cover_media_id] : undefined} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-[20px] font-semibold text-ink">{album.title}</p>
-                    <p className="truncate text-sm text-muted">
-                      {album.media_count} {album.media_count === 1 ? 'item' : 'items'} · {memberById[album.created_by]?.display_name ?? 'Someone'} · {shortDate(album.updated_at)}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
       </div>
 
       <Lightbox items={lightbox?.items ?? []} index={lightbox?.index ?? null} onClose={() => setLightbox(null)} onNavigate={(index) => setLightbox((c) => (c ? { ...c, index } : c))} />
-    </div>
-  );
-}
-
-function AlbumThumb({ cover }: { cover?: MediaItem | undefined }) {
-  const path = cover?.thumbnail_path ?? cover?.storage_path ?? '';
-  const url = useSignedUrls(path ? [path] : [])[path];
-  return (
-    <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-pink to-lavender">
-      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <Images className="m-auto mt-5 h-6 w-6 text-rose/50" />}
     </div>
   );
 }
