@@ -8,7 +8,7 @@ import { Button, Card, Input, PageTitle } from "@/legacy/components/ui";
 export const Route = createFileRoute("/_authenticated/outings")({ component: OutingsPage });
 
 type Outing = { id: string; title: string; updated_at: string };
-type Contribution = { outing_id: string; user_id: string; amount_cents: number };
+type Contribution = { id: string; outing_id: string; user_id: string; amount_cents: number };
 type Item = { id: string; outing_id: string; kind: "cost" | "plan"; label: string; amount_cents: number; paid_by: string | null; done_by: string | null };
 
 const zar = (c: number) => new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" }).format(c / 100);
@@ -22,28 +22,33 @@ async function run(q: PromiseLike<{ error: { message: string } | null }>, after:
 }
 
 function OutingsPage() {
-  const { members } = useData();
+  const { me, members } = useData();
   const [outings, setOutings] = useState<Outing[]>([]);
   const [contribs, setContribs] = useState<Contribution[]>([]);
   const [items, setItems] = useState<Item[]>([]);
   const [title, setTitle] = useState("");
 
   const load = useCallback(async () => {
-    const [o, c, i] = await Promise.all([
+    const [o, c, k, p] = await Promise.all([
       supabase.from("outings").select("*").order("updated_at", { ascending: false }),
       supabase.from("outing_contributions").select("*"),
-      supabase.from("outing_items").select("*").order("created_at"),
+      supabase.from("outing_costs").select("*").order("created_at"),
+      supabase.from("outing_itinerary").select("*").order("sort_order").order("created_at"),
     ]);
-    if (o.error) toast.error(o.error.message);
+    const error = o.error ?? c.error ?? k.error ?? p.error;
+    if (error) return void toast.error(error.message);
     setOutings((o.data ?? []) as Outing[]);
-    setContribs((c.data ?? []) as Contribution[]);
-    setItems((i.data ?? []) as Item[]);
+    setContribs((c.data ?? []).map((r: any) => ({ ...r, amount_cents: Math.round(Number(r.amount) * 100) })));
+    setItems([
+      ...(k.data ?? []).map((r: any): Item => ({ id: r.id, outing_id: r.outing_id, kind: "cost", label: r.label, amount_cents: Math.round(Number(r.amount) * 100), paid_by: r.paid_by, done_by: r.is_completed ? r.completed_by : null })),
+      ...(p.data ?? []).map((r: any): Item => ({ id: r.id, outing_id: r.outing_id, kind: "plan", label: r.title, amount_cents: 0, paid_by: null, done_by: r.is_done ? r.done_by : null })),
+    ]);
   }, []);
 
   useEffect(() => {
     void load();
     const ch = supabase.channel("outings-page");
-    for (const table of ["outings", "outing_contributions", "outing_items"])
+    for (const table of ["outings", "outing_contributions", "outing_costs", "outing_itinerary"])
       ch.on("postgres_changes", { event: "*", schema: "public", table }, () => void load());
     ch.subscribe();
     return () => void supabase.removeChannel(ch);
@@ -52,7 +57,7 @@ function OutingsPage() {
   const add = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    void run(supabase.from("outings").insert({ title: title.trim() }), load);
+    void run(supabase.from("outings").insert({ title: title.trim(), created_by: me?.user_id }), load);
     setTitle("");
   };
 
@@ -101,37 +106,53 @@ function OutingCard({ outing, members, contribs, items, load }: { outing: Outing
   }
   for (const c of owed) if (c.net > 0) lines.push(`${name(c.id)} gets ${zar(c.net)} back from the pool`);
 
+  // Every change bumps the outing so "Recently updated" and the ordering stay right.
+  const now = () => new Date().toISOString();
+  const touched = () => void run(supabase.from("outings").update({ updated_at: now() }).eq("id", outing.id), load);
+  const table = (kind: Item["kind"]) => (kind === "cost" ? "outing_costs" : "outing_itinerary");
+
   const addItem = (kind: "cost" | "plan") => (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
     const label = String(f.get("label")).trim();
     if (!label) return;
-    void run(supabase.from("outing_items").insert({
-      outing_id: outing.id, kind, label,
-      amount_cents: cents(String(f.get("amount") ?? "")),
-      paid_by: String(f.get("paid_by") ?? "") || null,
-    }), load);
+    const values = kind === "cost"
+      ? { outing_id: outing.id, label, amount: cents(String(f.get("amount") ?? "")) / 100, paid_by: String(f.get("paid_by") ?? "") || null }
+      : { outing_id: outing.id, title: label };
+    void run(supabase.from(table(kind)).insert(values), touched);
     form.reset();
   };
-  const patch = (id: string, values: Partial<Item>) => void run(supabase.from("outing_items").update(values).eq("id", id), load);
-  const remove = (id: string) => { if (window.confirm("Delete this item?")) void run(supabase.from("outing_items").delete().eq("id", id), load); };
+  const patch = (i: Item, values: Record<string, unknown>) =>
+    void run(supabase.from(table(i.kind)).update({ ...values, updated_at: now() }).eq("id", i.id), touched);
+  const mark = (i: Item, done: boolean) => {
+    const who = done ? me?.user_id ?? null : null;
+    const when = done ? now() : null;
+    patch(i, i.kind === "cost" ? { is_completed: done, completed_by: who, completed_at: when } : { is_done: done, done_by: who, done_at: when });
+  };
+  const remove = (i: Item) => { if (window.confirm("Delete this item?")) void run(supabase.from(table(i.kind)).delete().eq("id", i.id), touched); };
+  const contribute = (userId: string, value: number) => {
+    const existing = contribs.find((c) => c.user_id === userId);
+    void run(existing
+      ? supabase.from("outing_contributions").update({ amount: value / 100, updated_at: now() }).eq("id", existing.id)
+      : supabase.from("outing_contributions").insert({ outing_id: outing.id, user_id: userId, amount: value / 100 }), touched);
+  };
 
   const row = (i: Item) => (
     <li key={i.id} className="flex items-center gap-2 text-ink">
-      <input type="checkbox" checked={!!i.done_by} onChange={(e) => patch(i.id, { done_by: e.target.checked ? me?.user_id ?? null : null })} />
+      <input type="checkbox" checked={!!i.done_by} onChange={(e) => mark(i, e.target.checked)} />
       <span className="min-w-0 flex-1">
-        <Input key={i.label} aria-label="Item" defaultValue={i.label} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== i.label) patch(i.id, { label: v }); }} />
+        <Input key={i.label} aria-label="Item" defaultValue={i.label} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== i.label) patch(i, i.kind === "cost" ? { label: v } : { title: v }); }} />
         {i.done_by ? <small className="text-muted">Marked by {name(i.done_by)}</small> : null}
       </span>
       {i.kind === "cost" ? (
         <span className="w-24">
           <Input key={i.amount_cents} aria-label="Amount in rand" inputMode="decimal" defaultValue={i.amount_cents / 100}
-            onBlur={(e) => { const v = cents(e.target.value); if (v !== i.amount_cents) patch(i.id, { amount_cents: v }); }} />
+            onBlur={(e) => { const v = cents(e.target.value); if (v !== i.amount_cents) patch(i, { amount: v / 100 }); }} />
           <small className="text-muted">{name(i.paid_by)} paid</small>
         </span>
       ) : null}
-      <button type="button" aria-label="Delete" className="px-2 text-muted" onClick={() => remove(i.id)}>✕</button>
+      <button type="button" aria-label="Delete" className="px-2 text-muted" onClick={() => remove(i)}>✕</button>
     </li>
   );
 
@@ -155,7 +176,7 @@ function OutingCard({ outing, members, contribs, items, load }: { outing: Outing
           {m.display_name}
           <span className="w-28">
             <Input key={given(m.user_id)} inputMode="decimal" defaultValue={given(m.user_id) / 100}
-              onBlur={(e) => { const v = cents(e.target.value); if (v !== given(m.user_id)) void run(supabase.from("outing_contributions").upsert({ outing_id: outing.id, user_id: m.user_id, amount_cents: v }), load); }} />
+              onBlur={(e) => { const v = cents(e.target.value); if (v !== given(m.user_id)) contribute(m.user_id, v); }} />
           </span>
         </label>
       ))}
