@@ -1,18 +1,18 @@
 
 /* Design tokens — the palette from the brief plus a few derived shades. */
 @theme {
-  --color-bg: #fff9f8;
-  --color-pink: #f4e4ea;
-  --color-pink-deep: #e6cfda;
-  --color-rose: #c58ba2;
-  --color-rose-deep: #ad7189;
-  --color-rose-ink: #7d4a62;
+  --color-bg: #fdf0f4;
+  --color-pink: #f6dbe5;
+  --color-pink-deep: #ebc3d3;
+  --color-rose: #a62c5e;
+  --color-rose-deep: #7f1942;
+  --color-rose-ink: #7f0f43;
   --color-lavender: #eee9f5;
   --color-lavender-deep: #d9d0e8;
   --color-cream: #faf4ec;
   --color-cream-deep: #efe3d2;
-  --color-ink: #403740;
-  --color-muted: #897d87;
+  --color-ink: #2d1f35;
+  --color-muted: #6f6072;
   --color-line: #efe2e6;
   --color-surface: #ffffff;
   --color-success: #5f9c7a;
