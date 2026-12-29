@@ -6,6 +6,23 @@ export const Route = createFileRoute('/auth')({
   component: UsernameSignInPage,
 });
 
+const INTERNAL_DOMAIN = '@members.ourlittlespace.invalid';
+const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
+
+function toInternalEmail(raw: string): string | null {
+  const value = raw.trim().toLowerCase();
+  if (!value) return null;
+
+  // Accept the full internal email if the member pasted it.
+  if (value.endsWith(INTERNAL_DOMAIN)) {
+    const name = value.slice(0, -INTERNAL_DOMAIN.length);
+    return USERNAME_RE.test(name) ? value : null;
+  }
+
+  // Otherwise treat the input as a bare username.
+  return USERNAME_RE.test(value) ? `${value}${INTERNAL_DOMAIN}` : null;
+}
+
 function UsernameSignInPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -17,9 +34,9 @@ function UsernameSignInPage() {
     event.preventDefault();
     setError(null);
 
-    const cleanUsername = username.trim().toLowerCase();
+    const internalEmail = toInternalEmail(username);
 
-    if (!cleanUsername || !password) {
+    if (!internalEmail || !password) {
       setError('Enter your username and password.');
       return;
     }
@@ -27,49 +44,32 @@ function UsernameSignInPage() {
     setBusy(true);
 
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('username-login', {
-        body: { username: cleanUsername, password },
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: internalEmail,
+        password,
       });
 
-      if (fnError) {
-        let message = 'That username and password combination does not match.';
-        try {
-          const ctx = (fnError as unknown as { context?: Response }).context;
-          if (ctx) {
-            const body = await ctx.clone().json();
-            if (body?.code === 'account_disabled') {
-              message = 'This account has been disabled. Contact the owner.';
-            } else if (body?.code === 'rate_limited') {
-              message = 'Too many attempts. Please wait a few minutes and try again.';
-            } else if (body?.message) {
-              message = body.message;
-            }
-          }
-        } catch {
-          // keep generic message
+      if (signInError) {
+        const code = (signInError as { code?: string }).code ?? '';
+        const message = signInError.message ?? '';
+
+        if (code === 'user_banned' || /banned/i.test(message)) {
+          setError('This account has been disabled. Contact the owner.');
+        } else if (
+          code === 'over_request_rate_limit' ||
+          /rate limit/i.test(message)
+        ) {
+          setError('Too many attempts. Please wait a few minutes and try again.');
+        } else {
+          setError('That username and password combination does not match.');
         }
-        setError(message);
+
         setBusy(false);
         return;
       }
 
-      if (!data?.access_token || !data?.refresh_token) {
-        setError('Sign in failed. Please try again.');
-        setBusy(false);
-        return;
-      }
-
-      const { error: sessionError } = await supabase.auth.setSession({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token,
-      });
-
-      if (sessionError) {
-        setError(sessionError.message || 'Could not start your session.');
-        setBusy(false);
-        return;
-      }
-
+      // signInWithPassword already persisted the session; reload so the
+      // router guard sees it on /chat.
       window.location.replace('/chat');
     } catch (err) {
       console.error(err);
