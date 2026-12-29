@@ -1,51 +1,114 @@
-/* ---------------------------------------------------------------------------
-   Our Little Space — readable warm theme.
-   Every colour below passes at least 4.5:1 contrast on #fff9f8 or #ffffff.
---------------------------------------------------------------------------- */
+@import "tailwindcss";
 
 :root {
-  --color-bg: #fff9f8;
-  --color-surface: #ffffff;
-  --color-ink: #3a3038;          /* primary text: ~11:1 */
-  --color-soft-ink: #5a4d57;     /* secondary text: ~7:1 */
-  --color-muted: #6b5e68;        /* meta/timestamps: ~6:1 */
-  --color-line: #e6d5d9;         /* borders */
-  --color-line-strong: #d8c1c8;  /* input borders */
-  --color-pink: #f5d7dd;
-  --color-pink-soft: #fbeef1;
-  --color-pink-deep: #c96f82;    /* primary accent */
-  --color-pink-deep-hover: #b65c70;
-  --color-cream: #faf4ec;
-  --color-cream-deep: #efe3d2;
-  --color-danger: #b83b4a;
-  --color-danger-soft: #fbe9eb;
+  color-scheme: light;
 
-  /* shadcn-compatible aliases */
-  --background: var(--color-bg);
-  --foreground: var(--color-ink);
-  --muted: #f3ebec;
-  --muted-foreground: var(--color-muted);
-  --border: var(--color-line);
-  --primary: var(--color-pink-deep);
+  --background: #fff9f8;
+  --foreground: #3a3038;
+  --card: #ffffff;
+  --card-foreground: #3a3038;
+  --popover: #ffffff;
+  --popover-foreground: #3a3038;
+  --primary: #c96f82;
   --primary-foreground: #ffffff;
+  --secondary: #f6e4e8;
+  --secondary-foreground: #3a3038;
+  --muted: #f3ebec;
+  --muted-foreground: #6b5e68;
+  --accent: #f6e4e8;
+  --accent-foreground: #3a3038;
+  --destructive: #b83b4a;
+  --destructive-foreground: #ffffff;
+  --border: #e6d5d9;
+  --input: #d8c1c8;
+  --ring: #c96f82;
+
+  /* App semantic tokens */
+  --bg: #fff9f8;
+  --surface: #ffffff;
+  --ink: #3a3038;
+  --soft-ink: #5a4d57;
+  --muted-text: #6b5e68;
+  --pink: #f5d7dd;
+  --pink-soft: #fbeef1;
+  --pink-deep: #c96f82;
+  --pink-deep-hover: #b65c70;
+  --cream: #faf4ec;
+  --cream-deep: #efe3d2;
+  --line: #e6d5d9;
+  --line-strong: #d8c1c8;
+  --danger: #b83b4a;
+  --danger-soft: #fbe9eb;
 }
 
-/* ===========================================================================
-   Chat layout hardening — fixes pale pills, bubbles, composer and bottom nav.
-   These selectors cover the utility classes used by the legacy chat page.
-   =========================================================================== */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
 
-/* Date separators ("Today", "Sunday, 27 December 2026") */
+  /* Readable muted TEXT token */
+  --color-muted: #6b5e68;
+  --color-muted-foreground: #6b5e68;
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Legacy utility aliases used across the chat UI */
+  --color-bg: #fff9f8;
+  --color-surface: #ffffff;
+  --color-ink: #3a3038;
+  --color-soft-ink: #5a4d57;
+  --color-pink: #f5d7dd;
+  --color-pink-soft: #fbeef1;
+  --color-pink-deep: #c96f82;
+  --color-cream: #faf4ec;
+  --color-cream-deep: #efe3d2;
+  --color-line: #e6d5d9;
+  --color-line-strong: #d8c1c8;
+  --color-danger: #b83b4a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #7a6d77 !important;
+  opacity: 1 !important;
+}
+
+/* Contrast hardening for chat bubbles, date pills, composer, bottom nav */
 [data-date-separator],
 .date-separator {
   background: #f3e4e8 !important;
   color: #4f424c !important;
   border: 1px solid #e2cdd3 !important;
-  font-weight: 500;
   opacity: 1 !important;
 }
 
-/* Sent bubbles (right side) — soft rose with dark readable text */
 [data-message-self="true"],
 .bubble-self {
   background: #f6dce2 !important;
@@ -54,17 +117,14 @@
   opacity: 1 !important;
 }
 
-/* Received bubbles (left side) — white card with dark readable text */
 [data-message-self="false"],
 .bubble-other {
   background: #ffffff !important;
   color: #33292f !important;
   border: 1px solid #e6d5d9 !important;
-  box-shadow: 0 1px 2px rgba(58, 48, 56, 0.06) !important;
   opacity: 1 !important;
 }
 
-/* Message timestamps, sender names, edited markers, read receipts */
 .message-meta,
 .message-time,
 .message-sender,
@@ -73,64 +133,41 @@
   opacity: 1 !important;
 }
 
-/* Composer */
 .composer,
 form[data-composer] {
   background: #ffffff !important;
   border: 1px solid #d8c1c8 !important;
   border-radius: 1.5rem !important;
-  box-shadow: 0 2px 10px rgba(58, 48, 56, 0.06) !important;
 }
 
 .composer input,
-.composer textarea,
-[contenteditable="true"] {
-  background: transparent !important;
+.composer textarea {
   color: #33292f !important;
-  caret-color: #c96f82 !important;
-  font-size: 16px !important; /* prevents iOS zoom */
+  font-size: 16px !important;
 }
 
-.composer input::placeholder,
-.composer textarea::placeholder {
-  color: #7a6d77 !important;
-  opacity: 1 !important;
-}
-
-/* Composer icons / attach / emoji / mic / send */
 .composer button,
-.composer svg,
-button[aria-label*="emoji" i],
-button[aria-label*="attach" i],
-button[aria-label*="image" i],
-button[aria-label*="camera" i],
-button[aria-label*="record" i],
-button[aria-label*="voice" i] {
+.composer svg {
   color: #5a4d57 !important;
   opacity: 1 !important;
 }
 
-/* Primary send button */
 button[aria-label*="send" i],
 .send-button {
   background: #c96f82 !important;
   color: #ffffff !important;
-  opacity: 1 !important;
 }
 
 button[aria-label*="send" i]:disabled,
 .send-button:disabled {
   background: #e7c7cf !important;
   color: #ffffff !important;
-  opacity: 1 !important;
 }
 
-/* Bottom navigation */
 nav[data-bottom-nav],
 .bottom-nav {
-  background: rgba(255, 255, 255, 0.98) !important;
+  background: #ffffff !important;
   border-top: 1px solid #e6d5d9 !important;
-  box-shadow: 0 -2px 10px rgba(58, 48, 56, 0.05) !important;
 }
 
 nav[data-bottom-nav] a,
@@ -141,32 +178,8 @@ nav[data-bottom-nav] button,
   opacity: 1 !important;
 }
 
-nav[data-bottom-nav] a[aria-current="page"],
-nav[data-bottom-nav] button[aria-current="page"],
+nav[data-bottom-nav] [aria-current="page"],
 .bottom-nav [aria-current="page"] {
   color: #b0485f !important;
   background: #fbe9ed !important;
-  border-radius: 9999px;
-}
-
-nav[data-bottom-nav] svg,
-.bottom-nav svg {
-  color: inherit !important;
-  opacity: 1 !important;
-  stroke-width: 2 !important;
-}
-
-/* Header online/presence and member indicator */
-.presence-dot {
-  background: #4caf78 !important;
-  border: 2px solid #fff9f8 !important;
-}
-
-/* Reply preview / reactions / read ticks */
-.reply-preview,
-.reaction-pill {
-  background: #faf4ec !important;
-  color: #4f424c !important;
-  border: 1px solid #e6d5d9 !important;
-  opacity: 1 !important;
 }
