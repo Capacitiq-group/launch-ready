@@ -1,5 +1,8 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Memories was replaced by Friendship goals. Old links land there.
 export const Route = createFileRoute("/_authenticated/memories")({
-  component: () => <Outlet />,
+  beforeLoad: () => {
+    throw redirect({ to: "/goals" });
+  },
 });
