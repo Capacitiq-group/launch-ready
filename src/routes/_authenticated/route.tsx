@@ -9,5 +9,5 @@ export const Route = createFileRoute("/_authenticated")({
     const { data: { user }, error } = await supabase.auth.getUser();
     if (error || !user) throw redirect({ to: "/auth" });
   },
-  component: () => <AppShell><Notifier /><Outlet /></AppShell>,
+  component: () => <AppShell toolbar={<Notifier />}><Outlet /></AppShell>,
 });
