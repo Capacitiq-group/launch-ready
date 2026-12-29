@@ -138,6 +138,23 @@ function Editor({ tile, userId, close, reload }: { tile: Tile; userId: string; c
   const [icon, setIcon] = useState(tile.icon);
   const [font, setFont] = useState(tile.font ?? FONTS[0]!);
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  async function clear() {
+    if (!confirming) return setConfirming(true);
+    setBusy(true);
+    const { error } = await supabase.from("bingo_tiles").upsert(
+      { position: tile.position, goal: "", color: COLORS[tile.position % COLORS.length]!, image_path: null, done_by: null, icon: null, font: null, updated_at: new Date().toISOString() },
+      { onConflict: "position" },
+    );
+    if (error) {
+      toast.error(error.message);
+      return setBusy(false);
+    }
+    if (tile.image_path) await removeObjects([tile.image_path]).catch(() => undefined);
+    await reload();
+    close();
+  }
 
   async function save(done_by: string | null) {
     setBusy(true);
@@ -196,7 +213,7 @@ function Editor({ tile, userId, close, reload }: { tile: Tile; userId: string; c
           ))}
         </div>
         <p className="text-sm text-muted">Pick a doodle. A picture, if you add one, shows instead.</p>
-        <div className="grid max-h-40 grid-cols-6 gap-1 overflow-y-auto text-[#6b1233]" role="group" aria-label="Doodle">
+        <div className="grid max-h-56 grid-cols-6 gap-1 overflow-y-auto text-[#6b1233]" role="group" aria-label="Doodle">
           {Object.keys(DOODLES).map((n) => (
             <button key={n} type="button" onClick={() => setIcon(icon === n ? null : n)} aria-label={n.replace(/-/g, " ")} aria-pressed={icon === n}
               className={`rounded-xl p-2 ${icon === n ? "bg-[#d9a9b6]" : ""}`}><Doodle name={n} className="aspect-square w-full" /></button>
@@ -209,6 +226,12 @@ function Editor({ tile, userId, close, reload }: { tile: Tile; userId: string; c
           ))}
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Pick any colour" className="h-9 w-12 cursor-pointer" />
         </div>
+        {(tile.goal || tile.image_path || tile.icon || tile.done_by) && (
+          <button type="button" disabled={busy} onClick={() => void clear()}
+            className="w-full rounded-2xl border border-[#6b1233] py-2 text-sm font-semibold text-[#6b1233]">
+            {confirming ? "Tap again to delete for everyone" : "Delete goal"}
+          </button>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
           <Button type="button" disabled={busy || !goal.trim()} onClick={() => void save(tile.done_by ? null : userId)}>
