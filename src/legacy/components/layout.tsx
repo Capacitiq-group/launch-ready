@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-pink/50 bg-bg/85 px-4 py-3 backdrop-blur-md lg:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-bg/85 px-4 py-3 backdrop-blur-md lg:px-8">
           <div className="flex items-center gap-3 lg:hidden">
             <NavLink to="/" className="font-display text-[20px] font-semibold text-ink">
               Our Little Space <span className="text-rose">♡</span>
@@ -216,7 +216,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               ) : null}
             </div>
             <NavLink to="/settings" className="rounded-full ring-rose/40 transition hover:ring-4 lg:hidden" aria-label="Settings">
-              <Avatar member={me} size={36} />
+              <Avatar member={me} size={48} />
             </NavLink>
           </div>
         </header>
@@ -226,7 +226,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
 
         {/* Mobile bottom nav */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-pink/60 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden" aria-label="Primary">
+        <nav className="fixed inset-x-0 bottom-0 z-30 rounded-t-[32px] bg-white/95 shadow-lift pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden" aria-label="Primary">
           <ul className="grid grid-cols-5">
             {NAV.filter((n) => n.mobile).map((item) => {
               const badge = item.to === '/chat' ? unreadMessages : 0;
@@ -239,9 +239,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   >
                     {({ isActive }) => (
                       <>
-                        <span className={cx('absolute top-2 h-1 w-8 rounded-full transition', isActive ? 'bg-rose/40' : 'bg-transparent')} />
+                        <span className={cx('absolute top-0 h-1 w-10 rounded-full transition', isActive ? 'bg-rose-ink' : 'bg-transparent')} />
                         <span className="relative">
-                          <item.icon className="h-5 w-5" strokeWidth={2.1} />
+                          <item.icon className={cx('h-6 w-6', isActive && item.to === '/' && 'fill-current')} strokeWidth={1.8} />
                           {badge > 0 ? <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[10px] font-bold text-white">{badge}</span> : null}
                         </span>
                         {item.label}
