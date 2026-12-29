@@ -131,6 +131,10 @@ function OutingCard({ outing, members, contribs, items, load }: { outing: Outing
     patch(i, i.kind === "cost" ? { is_completed: done, completed_by: who, completed_at: when } : { is_done: done, done_by: who, done_at: when });
   };
   const remove = (i: Item) => { if (window.confirm("Delete this item?")) void run(supabase.from(table(i.kind)).delete().eq("id", i.id), touched); };
+  const removeOuting = () => {
+    if (window.confirm(`Delete "${outing.title}" with all its plans and costs, for everyone?`))
+      void run(supabase.rpc("delete_outing", { p_id: outing.id }), load);
+  };
   const contribute = (userId: string, value: number) => {
     const existing = contribs.find((c) => c.user_id === userId);
     void run(existing
@@ -158,9 +162,12 @@ function OutingCard({ outing, members, contribs, items, load }: { outing: Outing
 
   return (
     <Card className="space-y-4 p-5">
-      <div>
-        <h2 className="font-display text-xl font-semibold text-ink">{outing.title}</h2>
-        {recent(outing.updated_at) ? <small className="text-muted">● Recently updated</small> : null}
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl font-semibold text-ink">{outing.title}</h2>
+          {recent(outing.updated_at) ? <small className="text-muted">● Recently updated</small> : null}
+        </div>
+        <button type="button" className="text-sm font-semibold text-[#6b1233] underline" onClick={removeOuting}>Delete outing</button>
       </div>
 
       <h3 className="font-semibold text-ink">Itinerary</h3>
