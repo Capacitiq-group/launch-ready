@@ -246,7 +246,7 @@ export function ChatPage() {
   const [recordSeconds, setRecordSeconds] = useState(0);
 
   const [onlineUserIds, setOnlineUserIds] = useState<Record<string, string>>({});
-  const [typingNames, setTypingNames] = useState<string[]>([]);
+  const [typingIds, setTypingIds] = useState<string[]>([]);
   const [lastReadAtByUser, setLastReadAtByUser] = useState<Record<string, string>>({});
   const [newBelow, setNewBelow] = useState(0);
 
@@ -263,6 +263,8 @@ export function ChatPage() {
   const recordTimerRef = useRef<number | null>(null);
   const typingTimeoutRef = useRef<number | null>(null);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const typingSentRef = useRef(false);
+  const displayNameRef = useRef<(userId: string) => string>(() => 'Member');
 
   const memberById = useMemo(() => {
     const map: Record<string, Member> = {};
@@ -274,6 +276,7 @@ export function ChatPage() {
     (userId: string) => memberById[userId]?.display_name ?? 'Member',
     [memberById],
   );
+  displayNameRef.current = displayName;
 
   const messageById = useMemo(() => {
     const map: Record<string, Message> = {};
@@ -468,8 +471,7 @@ export function ChatPage() {
       } else if (payload.eventType === 'UPDATE') {
         const row = payload.new as Message;
         if (!row?.id) return;
-        if (row.deleted_at) setMessages((c) => c.filter((m) => m.id !== row.id));
-        else setMessages((c) => c.map((m) => (m.id === row.id ? { ...m, ...row } : m)));
+        setMessages((c) => c.map((m) => (m.id === row.id ? { ...m, ...row } : m)));
       } else if (payload.eventType === 'DELETE') {
         const old = payload.old as { id?: string };
         if (old?.id) setMessages((c) => c.filter((m) => m.id !== old.id));
@@ -510,26 +512,37 @@ export function ChatPage() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (p) => applyMessage(p as RealtimePayload<Message>))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, (p) => applyReaction(p as RealtimePayload<ReactionRow>))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'message_pins' }, (p) => applyPin(p as RealtimePayload<PinRow>))
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [meId]);
+
+  // Presence (online, typing, read ticks). Everyone must join the same channel to see each other.
+  useEffect(() => {
+    if (!meId) return;
+    const channel = supabase.channel('chat-room', { config: { presence: { key: meId } } });
+    channel
       .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState() as Record<string, Array<{ user_id?: string; display_name?: string; typing?: boolean; last_read_at?: string }>>;
+        const state = channel.presenceState() as Record<string, Array<{ user_id?: string; typing?: boolean; last_read_at?: string }>>;
         const online: Record<string, string> = {};
         const typing: string[] = [];
         const reads: Record<string, string> = {};
         Object.values(state).forEach((entries) => entries.forEach((entry) => {
           if (!entry.user_id) return;
-          online[entry.user_id] = entry.display_name ?? displayName(entry.user_id);
-          if (entry.typing && entry.user_id !== meId) typing.push(entry.display_name ?? displayName(entry.user_id));
+          online[entry.user_id] = displayNameRef.current(entry.user_id);
+          if (entry.typing && entry.user_id !== meId) typing.push(entry.user_id);
           if (entry.last_read_at) reads[entry.user_id] = entry.last_read_at;
         }));
         setOnlineUserIds(online);
-        setTypingNames(Array.from(new Set(typing)));
+        setTypingIds(Array.from(new Set(typing)));
         setLastReadAtByUser((prev) => ({ ...prev, ...reads }));
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
           await channel.track({
             user_id: meId,
-            display_name: displayName(meId),
             online_at: new Date().toISOString(),
             typing: false,
             last_read_at: new Date().toISOString(),
@@ -540,9 +553,14 @@ export function ChatPage() {
     channelRef.current = channel;
     return () => {
       channelRef.current = null;
+      typingSentRef.current = false;
       void supabase.removeChannel(channel);
     };
-  }, [meId, displayName]);
+  }, [meId]);
+
+  useEffect(() => {
+    if (typingIds.length > 0 && atBottomRef.current) bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [typingIds]);
 
   useEffect(() => {
     if (!meId || !channelRef.current || messages.length === 0) return;
@@ -681,7 +699,9 @@ export function ChatPage() {
   }
 
   function broadcastTyping(isTyping: boolean) {
-    if (!meId || !channelRef.current) return;
+    // Only send changes: an update on every keystroke gets rate limited.
+    if (!meId || !channelRef.current || typingSentRef.current === isTyping) return;
+    typingSentRef.current = isTyping;
     void channelRef.current.track({
       user_id: meId,
       display_name: displayName(meId),
@@ -700,13 +720,23 @@ export function ChatPage() {
 
   async function handleDelete(message: Message) {
     if (!meId || message.user_id !== meId) return;
-    if (!window.confirm('Delete this message?')) return;
-    setMessages((c) => c.filter((m) => m.id !== message.id));
-    const { error: deleteError } = await supabase.from('messages').delete().eq('id', message.id);
+    if (!window.confirm('Delete this message? You can restore it later.')) return;
+    const { error: deleteError } = await supabase.rpc('soft_delete_message', { p_message_id: message.id });
     if (deleteError) {
       setError(deleteError.message);
-      await loadInitialMessages();
+      return;
     }
+    setMessages((c) => c.map((m) => (m.id === message.id ? { ...m, body: '', deleted_at: new Date().toISOString() } : m)));
+    setReactions((c) => c.filter((r) => r.message_id !== message.id));
+  }
+
+  async function handleRestore(message: Message) {
+    const { data, error: restoreError } = await supabase.rpc('restore_message', { p_message_id: message.id });
+    if (restoreError) {
+      setError(restoreError.message);
+      return;
+    }
+    setMessages((c) => c.map((m) => (m.id === message.id ? { ...m, body: data as string, deleted_at: null } : m)));
   }
 
   async function saveEdit(message: Message) {
@@ -723,7 +753,7 @@ export function ChatPage() {
     setEditText('');
     const { error: updateError } = await supabase
       .from('messages')
-      .update({ body: newBody, edited_at: now })
+      .update({ body: newBody })
       .eq('id', message.id);
     if (updateError) {
       setError(updateError.message);
@@ -931,6 +961,7 @@ export function ChatPage() {
   }
 
   function extractMediaForMessage(message: Message): ResolvedMedia[] {
+    if (message.deleted_at) return [];
     const result: ResolvedMedia[] = [];
     const seen = new Set<string>();
     function add(item: { path: string; url?: string; kind: MediaKind; duration?: number; name?: string }) {
@@ -1000,6 +1031,9 @@ export function ChatPage() {
     const parsed = parseBody(message.body);
     if (message.reply_to_id) {
       const original = messageById[message.reply_to_id];
+      if (original?.deleted_at) {
+        return { id: original.id, author: displayName(original.user_id), text: 'This message has been deleted' };
+      }
       if (original) {
         const p = parseBody(original.body);
         return {
@@ -1028,6 +1062,8 @@ export function ChatPage() {
           50% { box-shadow: 0 0 0 8px rgba(201,111,130,0.15); background-color: #fbe9eb; }
           100% { box-shadow: 0 0 0 0 rgba(201,111,130,0); background-color: transparent; }
         }
+        @keyframes ols-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+        .ols-dot { width: 5px; height: 5px; border-radius: 999px; background: #897d87; animation: ols-dot 1.2s infinite; }
         .ols-highlight-pop { animation: ols-pop 2.2s ease-out; border-radius: 16px; }
       `}</style>
 
@@ -1056,9 +1092,9 @@ export function ChatPage() {
       </div>
 
       {/* Pinned messages bar */}
-      {activePins.length > 0 ? (
+      {activePins.some((p) => !messageById[p.message_id]?.deleted_at) ? (
         <div style={{ borderBottom: '1px solid #e6d5d9', background: '#fffdfd', padding: '8px 20px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '128px', overflowY: 'auto' }}>
-          {activePins.map((pin) => {
+          {activePins.filter((p) => !messageById[p.message_id]?.deleted_at).map((pin) => {
             const msg = messageById[pin.message_id];
             const parsed = msg ? parseBody(msg.body) : { meta: {}, text: '' };
             const preview = msg
@@ -1144,6 +1180,14 @@ export function ChatPage() {
                     <span className="message-sender" style={{ fontSize: '12px', fontWeight: 600, color: '#5a4d57', marginLeft: '4px' }}>{senderName}</span>
                   ) : null}
 
+                  {message.deleted_at ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', border: '1px dashed #d8c1c8', borderRadius: '18px', padding: '8px 14px' }}>
+                      <em style={{ fontSize: '14px', color: '#897d87' }}>This message has been deleted</em>
+                      {isSelf ? (
+                        <button type="button" onClick={() => void handleRestore(message)} style={{ border: 'none', background: '#efe3d2', color: '#3a3038', borderRadius: '999px', padding: '4px 10px', fontSize: '12px', cursor: 'pointer' }}>Restore</button>
+                      ) : null}
+                    </div>
+                  ) : (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexDirection: isSelf ? 'row-reverse' : 'row', maxWidth: '85%' }}>
                     <div data-message-self={isSelf ? 'true' : 'false'} className={isSelf ? 'bubble-self' : 'bubble-other'} style={{ background: isSelf ? '#f6dce2' : '#ffffff', color: '#2f252c', border: isSelf ? '1px solid #e2bcc7' : '1px solid #e6d5d9', borderRadius: '18px', padding: '10px 14px', minWidth: '56px' }}>
                       {replyTarget ? (
@@ -1207,6 +1251,8 @@ export function ChatPage() {
                       ) : null}
                     </div>
                   </div>
+
+                  )}
 
                   {/* Reactions row */}
                   {Object.keys(grouped).length > 0 ? (
@@ -1276,6 +1322,14 @@ export function ChatPage() {
             );
           })
         )}
+        {typingIds.length > 0 ? (
+          <div aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontStyle: 'italic', color: '#897d87' }}>
+            <span>{typingIds.map(displayName).join(', ')} {typingIds.length === 1 ? 'is' : 'are'} typing</span>
+            <span aria-hidden="true" style={{ display: 'inline-flex', gap: '3px' }}>
+              {[0, 1, 2].map((i) => <span key={i} className="ols-dot" style={{ animationDelay: `${i * 0.2}s` }} />)}
+            </span>
+          </div>
+        ) : null}
         <div ref={bottomRef} />
       </div>
 
@@ -1291,12 +1345,6 @@ export function ChatPage() {
         <div role="alert" style={{ margin: '0 20px 8px', background: '#fbe9eb', border: '1px solid #efc6cb', color: '#9f2d3c', borderRadius: '12px', padding: '8px 12px', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <span>{error}</span>
           <button type="button" onClick={() => setError(null)} style={{ border: 'none', background: 'transparent', color: '#9f2d3c', cursor: 'pointer' }}><X size={14} /></button>
-        </div>
-      ) : null}
-
-      {typingNames.length > 0 ? (
-        <div style={{ padding: '0 24px 6px', fontSize: '12px', color: '#5a4d57' }}>
-          {typingNames.join(', ')} {typingNames.length === 1 ? 'is' : 'are'} typing…
         </div>
       ) : null}
 
