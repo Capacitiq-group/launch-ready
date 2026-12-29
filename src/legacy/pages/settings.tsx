@@ -1,19 +1,19 @@
 import { pushSupported, subscribeToPush, unsubscribeFromPush } from '@/lib/push';
-// Profile, password, notification preferences, member directory, invitations (admin) and sign-out.
+// Profile, notification preferences, member directory, invitations (admin) and sign-out.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from '@/legacy/router-compat';
-import { KeyRound, LogOut, Mail, RefreshCw, Send, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { LogOut, Mail, RefreshCw, Send, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase, callFunction, FunctionsError } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { useData } from '../lib/data';
 import { removeObjects, storeAvatar } from '../lib/upload';
-import { Avatar, Badge, Button, Card, ConfirmDialog, Field, Input, PageTitle, PasswordStrength, SectionTitle, Switch } from '../components/ui';
+import { Avatar, Badge, Button, Card, ConfirmDialog, Field, Input, PageTitle, SectionTitle, Switch } from '../components/ui';
 import type { Invitation, Preferences } from '../lib/types';
 import { errorMessage, longDate } from '../lib/utils';
 
 export function SettingsPage() {
-  const { user, signOut } = useAuth();
+  const { signOut } = useAuth();
   const { me, members, preferences, updatePreferences, reloadTable } = useData();
   const navigate = useNavigate();
   const [signOutOpen, setSignOutOpen] = useState(false);
@@ -31,7 +31,6 @@ export function SettingsPage() {
     <div className="mx-auto max-w-3xl space-y-8">
       <PageTitle title="Settings" subtitle="Your profile, how you are notified, and who is in the space." />
       <ProfileCard />
-      <PasswordCard email={user?.email ?? ''} />
       <NotificationsCard preferences={preferences} updatePreferences={updatePreferences} />
       <MembersCard members={members} />
       {me.role === 'admin' ? <InvitationsCard onChange={() => reloadTable('members')} /> : null}
@@ -141,62 +140,6 @@ function ProfileCard() {
         <div className="flex justify-end">
           <Button type="submit" loading={saving} disabled={!name.trim() || name.trim() === me?.display_name}>
             Save profile
-          </Button>
-        </div>
-      </form>
-    </Card>
-  );
-}
-
-/* --------------------------------------------------------------- Password */
-
-function PasswordCard({ email }: { email: string }) {
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const problem = next && next.length < 8 ? 'Use at least 8 characters.' : null;
-  const mismatch = confirm && confirm !== next ? 'The two passwords do not match.' : null;
-
-  const change = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    if (problem || mismatch) return;
-    setBusy(true);
-    try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password: current });
-      if (signInError) throw new Error('Your current password is not correct.');
-      const { error: updateError } = await supabase.auth.updateUser({ password: next });
-      if (updateError) throw updateError;
-      toast.success('Password changed.');
-      setCurrent('');
-      setNext('');
-      setConfirm('');
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Card className="p-5 sm:p-6">
-      <SectionTitle title="Password" subtitle="Change the password you use to sign in." />
-      <form onSubmit={change} className="space-y-4" noValidate>
-        <Field label="Current password" htmlFor="current">
-          <Input id="current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-        </Field>
-        <Field label="New password" htmlFor="new" error={problem ?? undefined}>
-          <PasswordStrength value={next} />
-          <Input id="new" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
-        </Field>
-        <Field label="Repeat new password" htmlFor="confirm" error={mismatch ?? error ?? undefined}>
-          <Input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-        </Field>
-        <div className="flex justify-end">
-          <Button type="submit" loading={busy} disabled={!current || !next || !confirm}>
-            <KeyRound className="h-4 w-4" /> Update password
           </Button>
         </div>
       </form>
