@@ -1,6 +1,4 @@
-// ---------------------------------------------------------------------------
 // Web push
-// ---------------------------------------------------------------------------
 self.addEventListener('push', (event) => {
   let payload = {};
   try {
@@ -8,37 +6,26 @@ self.addEventListener('push', (event) => {
   } catch {
     payload = { body: event.data ? event.data.text() : '' };
   }
-
-  const title = payload.title || 'Our Little Space ♡';
-  const options = {
-    body: payload.body || 'You have a new message.',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
-    tag: payload.tag || 'ols-message',
-    data: { url: payload.url || '/chat' },
-    // Do not include sensitive content in notifications shown on lock screens
-    // when the member has not opted in to previews.
-    silent: false,
-  };
-
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil((async () => {
+    await self.registration.showNotification(payload.title || 'Our Little Space ♡', {
+      body: payload.body || 'You have a new message.',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: payload.tag || 'ols-message',
+      data: { url: payload.url || '/chat' },
+    });
+    const shown = await self.registration.getNotifications();
+    if (self.navigator.setAppBadge) await self.navigator.setAppBadge(shown.length).catch(() => undefined);
+  })());
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || '/chat';
-
-  event.waitUntil(
-    (async () => {
-      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      for (const client of clients) {
-        if ('focus' in client) {
-          await client.focus();
-          client.postMessage({ type: 'NAVIGATE', url: target });
-          return;
-        }
-      }
-      await self.clients.openWindow(target);
-    })()
-  );
+  const url = (event.notification.data && event.notification.data.url) || '/chat';
+  event.waitUntil((async () => {
+    const [client] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (!client) return self.clients.openWindow(url);
+    await client.focus();
+    if (client.navigate) await client.navigate(url).catch(() => undefined);
+  })());
 });
