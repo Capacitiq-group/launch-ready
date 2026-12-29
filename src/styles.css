@@ -23,7 +23,6 @@
   --input: #d8c1c8;
   --ring: #c96f82;
 
-  /* App semantic tokens */
   --bg: #fff9f8;
   --surface: #ffffff;
   --ink: #3a3038;
@@ -53,7 +52,6 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
 
-  /* Readable muted TEXT token */
   --color-muted: #6b5e68;
   --color-muted-foreground: #6b5e68;
 
@@ -65,7 +63,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Legacy utility aliases used across the chat UI */
   --color-bg: #fff9f8;
   --color-surface: #ffffff;
   --color-ink: #3a3038;
@@ -100,28 +97,46 @@ textarea::placeholder {
   opacity: 1 !important;
 }
 
-/* Contrast hardening for chat bubbles, date pills, composer, bottom nav */
-[data-date-separator],
-.date-separator {
-  background: #f3e4e8 !important;
-  color: #4f424c !important;
-  border: 1px solid #e2cdd3 !important;
-  opacity: 1 !important;
-}
-
+/* Chat bubbles */
 [data-message-self="true"],
 .bubble-self {
   background: #f6dce2 !important;
-  color: #33292f !important;
+  color: #2f252c !important;
   border: 1px solid #e2bcc7 !important;
+  border-radius: 18px !important;
+  padding: 10px 14px !important;
+  opacity: 1 !important;
+}
+
+[data-message-self="true"] *,
+.bubble-self * {
+  color: #2f252c !important;
   opacity: 1 !important;
 }
 
 [data-message-self="false"],
 .bubble-other {
   background: #ffffff !important;
-  color: #33292f !important;
+  color: #2f252c !important;
   border: 1px solid #e6d5d9 !important;
+  border-radius: 18px !important;
+  padding: 10px 14px !important;
+  box-shadow: 0 1px 3px rgba(58, 48, 56, 0.06) !important;
+  opacity: 1 !important;
+}
+
+[data-message-self="false"] *,
+.bubble-other * {
+  color: #2f252c !important;
+  opacity: 1 !important;
+}
+
+[data-date-separator],
+.date-separator {
+  background: #f3e4e8 !important;
+  color: #4f424c !important;
+  border: 1px solid #e2cdd3 !important;
+  font-weight: 500;
   opacity: 1 !important;
 }
 
