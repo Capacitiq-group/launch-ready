@@ -1,6 +1,6 @@
 // Home: next countdown, shortcuts, welcome card and the latest messages.
 import { Link } from '@/legacy/router-compat';
-import { ArrowRight, BarChart3, Cake, CalendarDays, Gift, HeartHandshake, MapPin } from 'lucide-react';
+import { ArrowRight, BarChart3, CalendarDays, Gift, HeartHandshake, MapPin } from 'lucide-react';
 import { useData, useLatestMessages } from '../lib/data';
 import { useCountdowns, when } from '../lib/countdown';
 import { Avatar, AvatarStack } from '../components/ui';
@@ -20,20 +20,19 @@ export function HomePage() {
   const next = useCountdowns('home-countdown').list.find((c) => c.days >= 0);
 
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <Link to="/countdowns" className="relative flex items-center gap-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#9a2a57] to-[#5e0a30] px-5 py-6 text-white shadow-lift">
+    <div className="mx-auto max-w-xl space-y-4 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+      <Link to="/countdowns" className="relative flex items-center gap-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#9a2a57] to-[#5e0a30] px-5 py-6 text-white shadow-lift lg:col-span-2 lg:px-8 lg:py-8">
         <span aria-hidden className="pointer-events-none absolute -right-2 -top-10 text-[190px] leading-none text-white/10">♡</span>
-        <Cake className="h-12 w-12 shrink-0" strokeWidth={1.4} />
-        <span className="min-w-0 flex-1 border-l border-white/30 pl-4">
+        <span className="min-w-0 flex-1">
           <span className="block truncate text-sm">{next ? next.title : 'Nothing coming up'}</span>
-          <span className="block font-display whitespace-nowrap text-[25px] font-semibold leading-tight">{next ? when(next.days) : 'Add a date'}</span>
+          <span className="block font-display text-[25px] font-semibold leading-tight">{next ? when(next.days) : 'Add a date'}</span>
         </span>
         <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20">
           <ArrowRight className="h-5 w-5" />
         </span>
       </Link>
 
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-4 gap-3 lg:col-span-2 lg:gap-6">
         {SHORTCUTS.map((s) => (
           <Link key={s.to} to={s.to} className="flex flex-col items-center gap-2 rounded-3xl bg-pink py-5 text-ink transition active:scale-95">
             <s.icon className="h-7 w-7 text-rose-ink" strokeWidth={1.7} />
@@ -60,7 +59,7 @@ export function HomePage() {
       </section>
 
       <section>
-        <div className="mb-3 mt-6 flex items-center justify-between">
+        <div className="mb-3 mt-6 flex items-center justify-between lg:mt-0">
           <h2 className="font-display text-[24px] font-semibold text-ink">Recent messages</h2>
           <Link to="/chat" className="inline-flex items-center gap-1 text-sm font-semibold text-rose-ink">
             See all <ArrowRight className="h-4 w-4" />
@@ -81,7 +80,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <Link to="/outings" className="flex items-center justify-center gap-2 py-2 text-sm font-semibold text-rose-ink">
+      <Link to="/outings" className="flex items-center justify-center gap-2 py-2 text-sm font-semibold text-rose-ink lg:hidden">
         <MapPin className="h-4 w-4" /> Outings
       </Link>
     </div>
