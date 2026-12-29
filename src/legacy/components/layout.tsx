@@ -2,7 +2,7 @@
 // notification bell, and an install prompt once the browser offers one.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from '@/legacy/router-compat';
-import { Bell, Download, Home, MessageCircle, Search, Settings, Sparkles, WifiOff, CheckCheck, Heart, Reply, ImagePlus, Album, Grid3x3, Gift, MapPin } from 'lucide-react';
+import { Bell, Download, Home, MessageCircle, Search, Settings, Sparkles, WifiOff, CheckCheck, Heart, Reply, ImagePlus, Album, Grid3x3, Gift, MapPin, Timer, HeartHandshake, BarChart3 } from 'lucide-react';
 import { useData } from '../lib/data';
 import { Avatar, Badge } from './ui';
 import { cx, shortDate, snippet } from '../lib/utils';
@@ -16,6 +16,9 @@ const NAV: NavItem[] = [
   { to: '/goals', label: 'Goals', icon: Grid3x3, mobile: true },
   { to: '/wishlists', label: 'Wish list', icon: Gift },
   { to: '/outings', label: 'Outings', icon: MapPin },
+  { to: '/countdowns', label: 'Countdowns', icon: Timer },
+  { to: '/prayers', label: 'Prayers', icon: HeartHandshake },
+  { to: '/polls', label: 'Polls', icon: BarChart3 },
   { to: '/media', label: 'Media', icon: Album, mobile: true },
   { to: '/search', label: 'Search', icon: Search, mobile: true },
   { to: '/settings', label: 'Settings', icon: Settings },
