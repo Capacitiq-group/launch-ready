@@ -23,9 +23,9 @@
   --input: #d8c1c8;
   --ring: #a85670;
 
-  --bg: #fff9f8;
+  --bg: #fdf0f4;
   --surface: #ffffff;
-  --ink: #3a3038;
+  --ink: #2d1f35;
   --soft-ink: #5a4d57;
   --muted-text: #6b5e68;
   --pink: #f5d7dd;
@@ -52,8 +52,8 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
 
-  --color-muted: #6b5e68;
-  --color-muted-foreground: #6b5e68;
+  --color-muted: #6f6072;
+  --color-muted-foreground: #6f6072;
 
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -66,16 +66,16 @@
 
 /* App palette. Every colour, font and shadow class used by the components must be listed here. */
 @theme {
-  --color-bg: #fff9f8;
+  --color-bg: #fdf0f4;
   --color-surface: #ffffff;
-  --color-ink: #3a3038;
+  --color-ink: #2d1f35;
   --color-soft-ink: #5a4d57;
-  --color-pink: #f5d7dd;
+  --color-pink: #f6dbe5;
   --color-pink-soft: #fbeef1;
-  --color-pink-deep: #c96f82;
-  --color-rose: #a85670;
-  --color-rose-deep: #8f4259;
-  --color-rose-ink: #7d4a62;
+  --color-pink-deep: #ebc3d3;
+  --color-rose: #a62c5e;
+  --color-rose-deep: #7f1942;
+  --color-rose-ink: #7f0f43;
   --color-lavender: #eee9f5;
   --color-lavender-deep: #d9d0e8;
   --color-cream: #faf4ec;
