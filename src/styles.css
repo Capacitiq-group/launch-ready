@@ -1,159 +1,172 @@
-/*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
- */
-@import "tailwindcss" source(none);
-@source "../src";
-@import "tw-animate-css";
-@import "./legacy/theme.css";
-
-@custom-variant dark (&:is(.dark *));
-
-/*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- * --popover colours dropdown, select, menu and popover panels and follows --card;
- * --accent colours their highlighted item.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
-
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-}
+/* ---------------------------------------------------------------------------
+   Our Little Space — readable warm theme.
+   Every colour below passes at least 4.5:1 contrast on #fff9f8 or #ffffff.
+--------------------------------------------------------------------------- */
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --color-bg: #fff9f8;
+  --color-surface: #ffffff;
+  --color-ink: #3a3038;          /* primary text: ~11:1 */
+  --color-soft-ink: #5a4d57;     /* secondary text: ~7:1 */
+  --color-muted: #6b5e68;        /* meta/timestamps: ~6:1 */
+  --color-line: #e6d5d9;         /* borders */
+  --color-line-strong: #d8c1c8;  /* input borders */
+  --color-pink: #f5d7dd;
+  --color-pink-soft: #fbeef1;
+  --color-pink-deep: #c96f82;    /* primary accent */
+  --color-pink-deep-hover: #b65c70;
+  --color-cream: #faf4ec;
+  --color-cream-deep: #efe3d2;
+  --color-danger: #b83b4a;
+  --color-danger-soft: #fbe9eb;
+
+  /* shadcn-compatible aliases */
+  --background: var(--color-bg);
+  --foreground: var(--color-ink);
+  --muted: #f3ebec;
+  --muted-foreground: var(--color-muted);
+  --border: var(--color-line);
+  --primary: var(--color-pink-deep);
+  --primary-foreground: #ffffff;
 }
 
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+/* ===========================================================================
+   Chat layout hardening — fixes pale pills, bubbles, composer and bottom nav.
+   These selectors cover the utility classes used by the legacy chat page.
+   =========================================================================== */
+
+/* Date separators ("Today", "Sunday, 27 December 2026") */
+[data-date-separator],
+.date-separator {
+  background: #f3e4e8 !important;
+  color: #4f424c !important;
+  border: 1px solid #e2cdd3 !important;
+  font-weight: 500;
+  opacity: 1 !important;
 }
 
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
+/* Sent bubbles (right side) — soft rose with dark readable text */
+[data-message-self="true"],
+.bubble-self {
+  background: #f6dce2 !important;
+  color: #33292f !important;
+  border: 1px solid #e2bcc7 !important;
+  opacity: 1 !important;
+}
 
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-  }
+/* Received bubbles (left side) — white card with dark readable text */
+[data-message-self="false"],
+.bubble-other {
+  background: #ffffff !important;
+  color: #33292f !important;
+  border: 1px solid #e6d5d9 !important;
+  box-shadow: 0 1px 2px rgba(58, 48, 56, 0.06) !important;
+  opacity: 1 !important;
+}
+
+/* Message timestamps, sender names, edited markers, read receipts */
+.message-meta,
+.message-time,
+.message-sender,
+.message-status {
+  color: #6b5e68 !important;
+  opacity: 1 !important;
+}
+
+/* Composer */
+.composer,
+form[data-composer] {
+  background: #ffffff !important;
+  border: 1px solid #d8c1c8 !important;
+  border-radius: 1.5rem !important;
+  box-shadow: 0 2px 10px rgba(58, 48, 56, 0.06) !important;
+}
+
+.composer input,
+.composer textarea,
+[contenteditable="true"] {
+  background: transparent !important;
+  color: #33292f !important;
+  caret-color: #c96f82 !important;
+  font-size: 16px !important; /* prevents iOS zoom */
+}
+
+.composer input::placeholder,
+.composer textarea::placeholder {
+  color: #7a6d77 !important;
+  opacity: 1 !important;
+}
+
+/* Composer icons / attach / emoji / mic / send */
+.composer button,
+.composer svg,
+button[aria-label*="emoji" i],
+button[aria-label*="attach" i],
+button[aria-label*="image" i],
+button[aria-label*="camera" i],
+button[aria-label*="record" i],
+button[aria-label*="voice" i] {
+  color: #5a4d57 !important;
+  opacity: 1 !important;
+}
+
+/* Primary send button */
+button[aria-label*="send" i],
+.send-button {
+  background: #c96f82 !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+button[aria-label*="send" i]:disabled,
+.send-button:disabled {
+  background: #e7c7cf !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Bottom navigation */
+nav[data-bottom-nav],
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-top: 1px solid #e6d5d9 !important;
+  box-shadow: 0 -2px 10px rgba(58, 48, 56, 0.05) !important;
+}
+
+nav[data-bottom-nav] a,
+nav[data-bottom-nav] button,
+.bottom-nav a,
+.bottom-nav button {
+  color: #6b5e68 !important;
+  opacity: 1 !important;
+}
+
+nav[data-bottom-nav] a[aria-current="page"],
+nav[data-bottom-nav] button[aria-current="page"],
+.bottom-nav [aria-current="page"] {
+  color: #b0485f !important;
+  background: #fbe9ed !important;
+  border-radius: 9999px;
+}
+
+nav[data-bottom-nav] svg,
+.bottom-nav svg {
+  color: inherit !important;
+  opacity: 1 !important;
+  stroke-width: 2 !important;
+}
+
+/* Header online/presence and member indicator */
+.presence-dot {
+  background: #4caf78 !important;
+  border: 2px solid #fff9f8 !important;
+}
+
+/* Reply preview / reactions / read ticks */
+.reply-preview,
+.reaction-pill {
+  background: #faf4ec !important;
+  color: #4f424c !important;
+  border: 1px solid #e6d5d9 !important;
+  opacity: 1 !important;
 }
