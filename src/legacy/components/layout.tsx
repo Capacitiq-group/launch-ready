@@ -2,7 +2,7 @@
 // notification bell, and an install prompt once the browser offers one.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from '@/legacy/router-compat';
-import { Bell, Download, Home, Images, MessageCircle, Search, Settings, Sparkles, WifiOff, CheckCheck, Heart, Reply, ImagePlus, Album } from 'lucide-react';
+import { Bell, Download, Home, MessageCircle, Search, Settings, Sparkles, WifiOff, CheckCheck, Heart, Reply, ImagePlus, Album, Grid3x3, Gift, MapPin } from 'lucide-react';
 import { useData } from '../lib/data';
 import { Avatar, Badge } from './ui';
 import { cx, shortDate, snippet } from '../lib/utils';
@@ -13,7 +13,9 @@ type NavItem = { to: string; label: string; icon: typeof Home; end?: boolean; mo
 const NAV: NavItem[] = [
   { to: '/', label: 'Home', icon: Home, end: true, mobile: true },
   { to: '/chat', label: 'Chat', icon: MessageCircle, mobile: true },
-  { to: '/memories', label: 'Memories', icon: Images, mobile: true },
+  { to: '/goals', label: 'Goals', icon: Grid3x3, mobile: true },
+  { to: '/wishlists', label: 'Wish list', icon: Gift },
+  { to: '/outings', label: 'Outings', icon: MapPin },
   { to: '/media', label: 'Media', icon: Album, mobile: true },
   { to: '/search', label: 'Search', icon: Search, mobile: true },
   { to: '/settings', label: 'Settings', icon: Settings },
@@ -59,7 +61,7 @@ function notificationText(n: NotificationRow, actorName: string, albumTitle?: st
 
 function notificationTarget(n: NotificationRow): string | null {
   if (n.message_id) return `/chat?message=${n.message_id}`;
-  if (n.album_id) return `/memories/albums/${n.album_id}`;
+  if (n.album_id) return '/goals';
   if (n.media_id) return `/media?item=${n.media_id}`;
   return null;
 }
