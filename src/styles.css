@@ -237,3 +237,9 @@ nav[data-bottom-nav] [aria-current="page"],
   color: #b0485f !important;
   background: #fbe9ed !important;
 }
+div:has(> form[data-composer]) {
+  background: url("https://res.cloudinary.com/dewvhnks3/image/upload/f_auto,q_auto,w_1600/v1798551278/IMG-20261229-WA0002_mqnkfl.jpg") center / cover no-repeat !important;
+}
+div:has(> form[data-composer]) > div:last-child {
+  background: rgb(255 249 248 / 0.9);
+}
