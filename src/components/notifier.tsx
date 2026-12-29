@@ -16,7 +16,11 @@ export function Notifier() {
   const count = unreadMessages + notifications.filter((n) => !n.read_at && n.type !== "message" && n.type !== "reply").length;
   useEffect(() => {
     const nav = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
-    void (count ? nav.setAppBadge?.(count) : nav.clearAppBadge?.())?.catch(() => undefined);
+    const sync = () => void (count ? nav.setAppBadge?.(count) : nav.clearAppBadge?.())?.catch(() => undefined);
+    sync();
+    // A push can set the icon badge while the app is in the background, so sync again on return.
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
   }, [count]);
 
   // Keep this phone's push subscription in step with the Settings switch.

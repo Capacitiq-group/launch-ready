@@ -556,6 +556,26 @@ export function ChatPage() {
     });
   }, [messages, meId, displayName]);
 
+  // Opening the chat (or receiving a message while it is on screen) marks it as read.
+  const latestMessageId = messages[messages.length - 1]?.id;
+  useEffect(() => {
+    if (!meId || !latestMessageId) return;
+    const markSeen = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const { error: readError } = await supabase.rpc('mark_read', { p_message_id: latestMessageId });
+      if (readError) console.error('[chat] mark read failed', readError);
+      await supabase
+        .from('notifications')
+        .update({ read_at: new Date().toISOString() })
+        .eq('user_id', meId)
+        .is('read_at', null)
+        .in('type', ['message', 'reply', 'reaction']);
+    };
+    void markSeen();
+    document.addEventListener('visibilitychange', markSeen);
+    return () => document.removeEventListener('visibilitychange', markSeen);
+  }, [meId, latestMessageId]);
+
   useEffect(() => {
     let cancelled = false;
     async function resolveUrls() {

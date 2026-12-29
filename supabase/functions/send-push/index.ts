@@ -1,13 +1,14 @@
 // ============================================================================
 // Edge Function: send-push
 //
-// Called by a database trigger when a new message is inserted. Sends a web
-// push to every subscription the recipient has registered.
+// Called by a database trigger when a row is added to public.notifications.
+// Sends a web push to every subscription the recipient has registered.
 //
 // Environment:
 //   VAPID_PUBLIC_KEY   — set in Lovable Cloud function secrets
 //   VAPID_PRIVATE_KEY  — set in Lovable Cloud function secrets
 //   VAPID_SUBJECT      — mailto:you@example.com
+//   PUSH_WEBHOOK_SECRET — same value as 'push_webhook_secret' in Vault
 // ============================================================================
 import { corsHeaders, json, readJson } from '../_shared/http.ts';
 import { serviceClient } from '../_shared/client.ts';
@@ -16,6 +17,7 @@ import webpush from 'npm:web-push@3.6.7';
 const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
 const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
 const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:owner@example.com';
+const WEBHOOK_SECRET = Deno.env.get('PUSH_WEBHOOK_SECRET') ?? '';
 
 if (VAPID_PUBLIC && VAPID_PRIVATE) {
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
@@ -24,6 +26,11 @@ if (VAPID_PUBLIC && VAPID_PRIVATE) {
 Deno.serve({ port: Number(Deno.env.get('PORT') ?? '8000') }, async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json(405, { code: 'method_not_allowed' });
+
+  // Only the database may send pushes. Fails closed if the secret is not set.
+  if (!WEBHOOK_SECRET || req.headers.get('x-push-secret') !== WEBHOOK_SECRET) {
+    return json(401, { code: 'unauthorized' });
+  }
 
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
     return json(500, { code: 'vapid_missing', message: 'VAPID keys are not configured.' });
