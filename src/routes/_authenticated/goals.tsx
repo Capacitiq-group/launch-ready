@@ -6,9 +6,26 @@ import { supabase } from "@/legacy/lib/supabase";
 import { useData } from "@/legacy/lib/data";
 import { removeObjects, xhrUpload } from "@/legacy/lib/upload";
 import { imageThumbnail, uid } from "@/legacy/lib/utils";
-import { Button, Input, PageTitle } from "@/legacy/components/ui";
+import { Button, Input } from "@/legacy/components/ui";
+import { DOODLES } from "@/legacy/lib/doodles";
 
-export const Route = createFileRoute("/_authenticated/goals")({ component: GoalsPage });
+const FONTS = ["Gaegu", "Patrick Hand", "Caveat", "Gochi Hand", "Indie Flower", "Shadows Into Light"];
+const FONT_URL = `https://fonts.googleapis.com/css2?family=Instrument+Serif&${FONTS.map((f) => `family=${f.replace(/ /g, "+")}`).join("&")}&display=swap`;
+const SERIF = { fontFamily: '"Instrument Serif", Georgia, serif' };
+const hand = (f: string | null) => ({ fontFamily: `"${f ?? FONTS[0]}", cursive` });
+
+export const Route = createFileRoute("/_authenticated/goals")({
+  component: GoalsPage,
+  head: () => ({ links: [{ rel: "stylesheet", href: FONT_URL }] }),
+});
+
+/** A doodle painted in the surrounding text colour. */
+function Doodle({ name, className }: { name: string; className: string }) {
+  const svg = DOODLES[name];
+  if (!svg) return null;
+  const mask = `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / contain no-repeat`;
+  return <span aria-hidden className={`block bg-current ${className}`} style={{ mask, WebkitMask: mask }} />;
+}
 
 type Tile = {
   position: number;
@@ -16,11 +33,14 @@ type Tile = {
   image_path: string | null;
   color: string;
   done_by: string | null;
+  icon: string | null;
+  font: string | null;
   url?: string | undefined;
 };
 
 const SIZE = 4;
 const COLORS = ["#fde2e7", "#ffe8cc", "#fff3b0", "#d9f2d0", "#cfeef5", "#e6dcfa"];
+const EXTRA = ["#6b1233", "#d9a9b6"];
 const run4 = [0, 1, 2, 3];
 const LINES = [
   ...run4.map((r) => run4.map((c) => r * SIZE + c)),
@@ -29,10 +49,10 @@ const LINES = [
   run4.map((i) => (i + 1) * (SIZE - 1)),
 ];
 
-/** Dark text on light tiles, white text on dark ones. */
+/** Burgundy ink on light tiles, blush ink on dark ones. */
 function ink(hex: string) {
   const n = parseInt(hex.slice(1), 16);
-  return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 140 ? "#3a3038" : "#ffffff";
+  return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 140 ? "#6b1233" : "#fbeef0";
 }
 
 function GoalsPage() {
@@ -58,15 +78,18 @@ function GoalsPage() {
   }, [load]);
 
   const at = (p: number): Tile =>
-    tiles?.find((t) => t.position === p) ?? { position: p, goal: "", image_path: null, color: COLORS[p % COLORS.length]!, done_by: null };
+    tiles?.find((t) => t.position === p) ?? { position: p, goal: "", image_path: null, color: COLORS[p % COLORS.length]!, done_by: null, icon: null, font: null };
   const won = LINES.filter((line) => line.every((p) => at(p).done_by));
   const done = (tiles ?? []).filter((t) => t.done_by).length;
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageTitle title="Friendship goals" subtitle={`${done} of ${SIZE * SIZE} ticked off. Tap a tile to fill it in.`} />
+      <header className="mb-5 text-center text-[#6b1233]" style={SERIF}>
+        <h1 className="text-6xl leading-none sm:text-8xl">2027 BINGO</h1>
+        <p className="mt-2 text-xl">{done} of {SIZE * SIZE} ticked off. Tap a tile to fill it in.</p>
+      </header>
       {won.length > 0 && (
-        <p role="status" className="mb-3 rounded-2xl bg-rose px-4 py-3 text-center font-display text-xl font-semibold text-white">
+        <p role="status" className="mb-3 rounded-2xl bg-[#6b1233] px-4 py-3 text-center font-display text-xl font-semibold text-white">
           Bingo! {won.length} {won.length === 1 ? "line" : "lines"} complete
         </p>
       )}
@@ -88,7 +111,8 @@ function GoalsPage() {
                 style={{ background: t.color, color: ink(t.color) }}
               >
                 {t.url && <img src={t.url} alt="" className="min-h-0 w-full flex-1 object-cover" />}
-                <span className={`line-clamp-3 w-full break-words p-1 text-[11px] font-semibold leading-tight sm:text-sm ${t.url ? "" : "my-auto"}`}>
+                {!t.url && t.icon && <Doodle name={t.icon} className="mx-auto mt-2 min-h-0 w-3/4 flex-1" />}
+                <span style={hand(t.font)} className={`line-clamp-3 w-full break-words p-1 text-sm font-bold leading-tight sm:text-xl ${t.url || t.icon ? "" : "my-auto"}`}>
                   {t.goal || "+"}
                 </span>
                 {t.done_by && (
@@ -111,6 +135,8 @@ function Editor({ tile, userId, close, reload }: { tile: Tile; userId: string; c
   const [color, setColor] = useState(tile.color);
   const [file, setFile] = useState<File | null>(null);
   const [drop, setDrop] = useState(false);
+  const [icon, setIcon] = useState(tile.icon);
+  const [font, setFont] = useState(tile.font ?? FONTS[0]!);
   const [busy, setBusy] = useState(false);
 
   async function save(done_by: string | null) {
@@ -124,7 +150,7 @@ function Editor({ tile, userId, close, reload }: { tile: Tile; userId: string; c
         await xhrUpload(image_path, small, small.type || "image/jpeg");
       }
       const { error } = await supabase.from("bingo_tiles").upsert(
-        { position: tile.position, goal: goal.trim(), color, image_path, done_by, updated_at: new Date().toISOString() },
+        { position: tile.position, goal: goal.trim(), color, image_path, done_by, icon, font, updated_at: new Date().toISOString() },
         { onConflict: "position" },
       );
       if (error) throw error;
@@ -163,8 +189,21 @@ function Editor({ tile, userId, close, reload }: { tile: Tile; userId: string; c
         {(file || (tile.image_path && !drop)) && (
           <button type="button" className="text-sm text-muted underline" onClick={() => { setFile(null); setDrop(true); }}>Remove picture</button>
         )}
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Font">
+          {FONTS.map((f) => (
+            <button key={f} type="button" onClick={() => setFont(f)} aria-pressed={font === f} style={hand(f)}
+              className={`rounded-full border px-3 py-1 text-lg text-[#6b1233] ${font === f ? "border-[#6b1233] bg-[#d9a9b6]" : "border-black/10"}`}>{f}</button>
+          ))}
+        </div>
+        <p className="text-sm text-muted">Pick a doodle. A picture, if you add one, shows instead.</p>
+        <div className="grid max-h-40 grid-cols-6 gap-1 overflow-y-auto text-[#6b1233]" role="group" aria-label="Doodle">
+          {Object.keys(DOODLES).map((n) => (
+            <button key={n} type="button" onClick={() => setIcon(icon === n ? null : n)} aria-label={n.replace(/-/g, " ")} aria-pressed={icon === n}
+              className={`rounded-xl p-2 ${icon === n ? "bg-[#d9a9b6]" : ""}`}><Doodle name={n} className="aspect-square w-full" /></button>
+          ))}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
-          {COLORS.map((c) => (
+          {[...COLORS, ...EXTRA].map((c) => (
             <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Colour ${c}`} aria-pressed={color === c}
               className={`h-9 w-9 rounded-full border border-black/10 ${color === c ? "ring-2 ring-rose ring-offset-2" : ""}`} style={{ background: c }} />
           ))}
