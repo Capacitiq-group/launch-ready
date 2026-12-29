@@ -25,7 +25,7 @@ function CountdownsPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <PageTitle title="Countdowns" subtitle="Birthdays, trips and everything we can't wait for." />
       <form onSubmit={add} className="space-y-2">
-        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Trip to Durban, Tato’s birthday…" maxLength={60} aria-label="Name" />
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Trip to Durban, Thato’s birthday…" maxLength={60} aria-label="Name" />
         <Input type="date" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Date" />
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={yearly} onChange={(e) => setYearly(e.target.checked)} /> Repeats every year (birthdays)
