@@ -20,8 +20,8 @@ export function HomePage() {
   const next = useCountdowns('home-countdown').list.find((c) => c.days >= 0);
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
-      <Link to="/countdowns" className="relative flex items-center gap-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#9a2a57] to-[#5e0a30] px-5 py-6 text-white shadow-lift lg:col-span-2 lg:px-8 lg:py-8">
+    <div className="mx-auto max-w-xl space-y-4 md:grid md:max-w-none md:grid-cols-2 md:items-start md:gap-6 md:space-y-0">
+      <Link to="/countdowns" className="relative flex items-center gap-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#9a2a57] to-[#5e0a30] px-5 py-6 text-white shadow-lift md:col-span-2 md:px-8 md:py-8">
         <span aria-hidden className="pointer-events-none absolute -right-2 -top-10 text-[190px] leading-none text-white/10">♡</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm">{next ? next.title : 'Nothing coming up'}</span>
@@ -32,7 +32,7 @@ export function HomePage() {
         </span>
       </Link>
 
-      <div className="grid grid-cols-4 gap-3 lg:col-span-2 lg:gap-6">
+      <div className="grid grid-cols-4 gap-3 md:col-span-2 md:gap-6">
         {SHORTCUTS.map((s) => (
           <Link key={s.to} to={s.to} className="flex flex-col items-center gap-2 rounded-3xl bg-pink py-5 text-ink transition active:scale-95">
             <s.icon className="h-7 w-7 text-rose-ink" strokeWidth={1.7} />
@@ -59,7 +59,7 @@ export function HomePage() {
       </section>
 
       <section>
-        <div className="mb-3 mt-6 flex items-center justify-between lg:mt-0">
+        <div className="mb-3 mt-6 flex items-center justify-between md:mt-0">
           <h2 className="font-display text-[24px] font-semibold text-ink">Recent messages</h2>
           <Link to="/chat" className="inline-flex items-center gap-1 text-sm font-semibold text-rose-ink">
             See all <ArrowRight className="h-4 w-4" />
