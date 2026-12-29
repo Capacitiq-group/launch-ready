@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/((?!assets/|favicon\\.ico|manifest\\.webmanifest|sw\\.js|workbox-.*\\.js|icons/|.*\\.(?:js|css|png|jpg|jpeg|svg|webp|woff2?|ttf|ico|map)$).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|favicon\\.ico|manifest\\.webmanifest|sw\\.js|workbox-.*\\.js|icons/|.*\\.(?:js|css|png|jpg|jpeg|svg|webp|woff2?|ttf|ico|map)$).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

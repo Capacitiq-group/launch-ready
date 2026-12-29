@@ -20,8 +20,11 @@ import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/c
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated/media'
 import { Route as AuthenticatedMemoriesRouteRouteImport } from './routes/_authenticated/memories/route'
+import { Route as AuthenticatedOutingsRouteImport } from './routes/_authenticated/outings'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedWishlistsRouteImport } from './routes/_authenticated/wishlists'
+import { Route as ApiPushRouteImport } from './routes/api/push'
 import { Route as AuthenticatedMemoriesIndexRouteImport } from './routes/_authenticated/memories/index'
 import { Route as AuthenticatedMemoriesAlbumsRouteRouteImport } from './routes/_authenticated/memories/albums/route'
 import { Route as AuthenticatedMemoriesAlbumsIdRouteImport } from './routes/_authenticated/memories/albums/$id'
@@ -81,6 +84,11 @@ const AuthenticatedMemoriesRouteRoute =
     path: '/memories',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOutingsRoute = AuthenticatedOutingsRouteImport.update({
+  id: '/outings',
+  path: '/outings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -90,6 +98,16 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWishlistsRoute = AuthenticatedWishlistsRouteImport.update({
+  id: '/wishlists',
+  path: '/wishlists',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiPushRoute = ApiPushRouteImport.update({
+  id: '/api/push',
+  path: '/api/push',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedMemoriesIndexRoute =
   AuthenticatedMemoriesIndexRouteImport.update({
@@ -121,8 +139,11 @@ export interface FileRoutesByFullPath {
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/media': typeof AuthenticatedMediaRoute
+  '/outings': typeof AuthenticatedOutingsRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/wishlists': typeof AuthenticatedWishlistsRoute
+  '/api/push': typeof ApiPushRoute
   '/memories/albums': typeof AuthenticatedMemoriesAlbumsRouteRouteWithChildren
   '/memories/': typeof AuthenticatedMemoriesIndexRoute
   '/memories/albums/$id': typeof AuthenticatedMemoriesAlbumsIdRoute
@@ -137,8 +158,11 @@ export interface FileRoutesByTo {
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/media': typeof AuthenticatedMediaRoute
+  '/outings': typeof AuthenticatedOutingsRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/wishlists': typeof AuthenticatedWishlistsRoute
+  '/api/push': typeof ApiPushRoute
   '/memories/albums': typeof AuthenticatedMemoriesAlbumsRouteRouteWithChildren
   '/memories': typeof AuthenticatedMemoriesIndexRoute
   '/memories/albums/$id': typeof AuthenticatedMemoriesAlbumsIdRoute
@@ -156,8 +180,11 @@ export interface FileRoutesById {
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/media': typeof AuthenticatedMediaRoute
+  '/_authenticated/outings': typeof AuthenticatedOutingsRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/wishlists': typeof AuthenticatedWishlistsRoute
+  '/api/push': typeof ApiPushRoute
   '/_authenticated/memories/albums': typeof AuthenticatedMemoriesAlbumsRouteRouteWithChildren
   '/_authenticated/memories/': typeof AuthenticatedMemoriesIndexRoute
   '/_authenticated/memories/albums/$id': typeof AuthenticatedMemoriesAlbumsIdRoute
@@ -175,8 +202,11 @@ export interface FileRouteTypes {
     | '/chat'
     | '/dashboard'
     | '/media'
+    | '/outings'
     | '/search'
     | '/settings'
+    | '/wishlists'
+    | '/api/push'
     | '/memories/albums'
     | '/memories/'
     | '/memories/albums/$id'
@@ -191,8 +221,11 @@ export interface FileRouteTypes {
     | '/chat'
     | '/dashboard'
     | '/media'
+    | '/outings'
     | '/search'
     | '/settings'
+    | '/wishlists'
+    | '/api/push'
     | '/memories/albums'
     | '/memories'
     | '/memories/albums/$id'
@@ -209,8 +242,11 @@ export interface FileRouteTypes {
     | '/_authenticated/chat'
     | '/_authenticated/dashboard'
     | '/_authenticated/media'
+    | '/_authenticated/outings'
     | '/_authenticated/search'
     | '/_authenticated/settings'
+    | '/_authenticated/wishlists'
+    | '/api/push'
     | '/_authenticated/memories/albums'
     | '/_authenticated/memories/'
     | '/_authenticated/memories/albums/$id'
@@ -224,6 +260,7 @@ export interface RootRouteChildren {
   JoinRoute: typeof JoinRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SetupRoute: typeof SetupRoute
+  ApiPushRoute: typeof ApiPushRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -305,6 +342,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMemoriesRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/outings': {
+      id: '/_authenticated/outings'
+      path: '/outings'
+      fullPath: '/outings'
+      preLoaderRoute: typeof AuthenticatedOutingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/search': {
       id: '/_authenticated/search'
       path: '/search'
@@ -318,6 +362,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/wishlists': {
+      id: '/_authenticated/wishlists'
+      path: '/wishlists'
+      fullPath: '/wishlists'
+      preLoaderRoute: typeof AuthenticatedWishlistsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/push': {
+      id: '/api/push'
+      path: '/api/push'
+      fullPath: '/api/push'
+      preLoaderRoute: typeof ApiPushRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/memories/': {
       id: '/_authenticated/memories/'
@@ -379,8 +437,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
+  AuthenticatedOutingsRoute: typeof AuthenticatedOutingsRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedWishlistsRoute: typeof AuthenticatedWishlistsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -388,8 +448,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
+  AuthenticatedOutingsRoute: AuthenticatedOutingsRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedWishlistsRoute: AuthenticatedWishlistsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -403,6 +465,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinRoute: JoinRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SetupRoute: SetupRoute,
+  ApiPushRoute: ApiPushRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
