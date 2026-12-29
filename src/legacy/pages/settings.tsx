@@ -1,20 +1,20 @@
 import { pushSupported, subscribeToPush, unsubscribeFromPush } from '@/lib/push';
-// Profile, notification preferences, member directory, invitations (admin) and sign-out.
+// Profile, notification preferences, member directory and sign-out.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from '@/legacy/router-compat';
-import { LogOut, Mail, RefreshCw, Send, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { LogOut, ShieldCheck, Upload } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase, callFunction, FunctionsError } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { useData } from '../lib/data';
 import { removeObjects, storeAvatar } from '../lib/upload';
 import { Avatar, Badge, Button, Card, ConfirmDialog, Field, Input, PageTitle, SectionTitle, Switch } from '../components/ui';
-import type { Invitation, Preferences } from '../lib/types';
+import type { Preferences } from '../lib/types';
 import { errorMessage, longDate } from '../lib/utils';
 
 export function SettingsPage() {
   const { signOut } = useAuth();
-  const { me, members, preferences, updatePreferences, reloadTable } = useData();
+  const { me, members, preferences, updatePreferences } = useData();
   const navigate = useNavigate();
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,6 @@ export function SettingsPage() {
       <ProfileCard />
       <NotificationsCard preferences={preferences} updatePreferences={updatePreferences} />
       <MembersCard members={members} />
-      {me.role === 'admin' ? <InvitationsCard onChange={() => reloadTable('members')} /> : null}
       <InstallCard />
       <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
@@ -223,122 +222,6 @@ function MembersCard({ members }: { members: { user_id: string; display_name: st
     </Card>
   );
 }
-
-/* ----------------------------------------------------------- Invitations */
-
-function InvitationsCard({ onChange }: { onChange: () => void }) {
-  const { members } = useData();
-  const [invitations, setInvitations] = useState<Invitation[]>([]);
-  const [email, setEmail] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [confirmCancel, setConfirmCancel] = useState<Invitation | null>(null);
-  const seatsLeft = Math.max(0, 3 - members.length);
-
-  const load = () => {
-    void supabase
-      .from('invitations')
-      .select('*')
-      .eq('status', 'pending')
-      .order('created_at', { ascending: false })
-      .then(({ data }) => setInvitations((data ?? []) as Invitation[]));
-  };
-  useEffect(load, []);
-
-  const invite = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setBusy(true);
-    try {
-      await callFunction('invite', { action: 'invite', email, display_name: displayName });
-      toast.success(`Invitation sent to ${email}.`);
-      setEmail('');
-      setDisplayName('');
-      load();
-      onChange();
-    } catch (err) {
-      setError(err instanceof FunctionsError ? err.message : errorMessage(err, 'Could not send the invitation.'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const resend = async (invitation: Invitation) => {
-    try {
-      await callFunction('invite', { action: 'resend', email: invitation.email });
-      toast.success(`A new invitation was sent to ${invitation.email}.`);
-      load();
-    } catch (err) {
-      toast.error(err instanceof FunctionsError ? err.message : errorMessage(err));
-    }
-  };
-
-  const cancel = async () => {
-    if (!confirmCancel) return;
-    setBusy(true);
-    try {
-      await callFunction('invite', { action: 'cancel', id: confirmCancel.id });
-      toast.success('Invitation cancelled.');
-      load();
-      onChange();
-    } catch (err) {
-      toast.error(err instanceof FunctionsError ? err.message : errorMessage(err));
-    } finally {
-      setBusy(false);
-      setConfirmCancel(null);
-    }
-  };
-
-  return (
-    <Card className="p-5 sm:p-6">
-      <SectionTitle title="Invitations" subtitle={seatsLeft > 0 ? `${seatsLeft} ${seatsLeft === 1 ? 'seat' : 'seats'} left. Invite someone by email — they choose their own password.` : 'All three seats are filled.'} />
-      <form onSubmit={invite} className="space-y-4" noValidate>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Email address" htmlFor="invite-email">
-            <Input id="invite-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="friend@example.com" disabled={seatsLeft === 0} />
-          </Field>
-          <Field label="Name" htmlFor="invite-name">
-            <Input id="invite-name" value={displayName} onChange={(e) => setDisplayName(e.target.value.slice(0, 40))} placeholder="Their name" maxLength={40} disabled={seatsLeft === 0} />
-          </Field>
-        </div>
-        {error ? <p className="text-sm text-danger">{error}</p> : null}
-        <div className="flex justify-end">
-          <Button type="submit" loading={busy} disabled={!email || !displayName.trim() || seatsLeft === 0}>
-            <Send className="h-4 w-4" /> Send invitation
-          </Button>
-        </div>
-      </form>
-      {invitations.length ? (
-        <ul className="mt-5 divide-y divide-pink/50 border-t border-pink/50">
-          {invitations.map((inv) => (
-            <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
-                <p className="font-semibold text-ink">{inv.display_name}</p>
-                <p className="flex items-center gap-1.5 text-sm text-muted">
-                  <Mail className="h-3.5 w-3.5" /> {inv.email} · invited {longDate(inv.created_at)}
-                </p>
-              </div>
-              <div className="flex gap-1">
-                <Button size="sm" variant="ghost" onClick={() => void resend(inv)} aria-label="Resend invitation">
-                  <RefreshCw className="h-4 w-4" /> Resend
-                </Button>
-                <Button size="sm" variant="danger" onClick={() => setConfirmCancel(inv)} aria-label="Cancel invitation">
-                  <Trash2 className="h-4 w-4" /> Cancel
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-5 rounded-2xl bg-cream/60 px-4 py-3 text-sm text-muted">No pending invitations.</p>
-      )}
-      <ConfirmDialog open={Boolean(confirmCancel)} onOpenChange={(o) => !o && setConfirmCancel(null)} title="Cancel this invitation?" description={`The link sent to ${confirmCancel?.email ?? ''} will stop working and the seat becomes free again.`} confirmLabel="Cancel invitation" danger loading={busy} onConfirm={() => void cancel()} />
-    </Card>
-  );
-}
-
-/* ------------------------------------------------------------------- PWA */
 
 function InstallCard() {
   const [prompt, setPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
