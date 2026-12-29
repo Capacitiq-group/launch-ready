@@ -71,14 +71,15 @@ export function Notifier() {
   };
 
   return (
-    <div className="mb-4 flex justify-end gap-2">
+    <div className="flex items-center gap-2">
       {permission === "default" || (permission === "granted" && !wantsDevice) ? (
         <button type="button" onClick={() => void enable()} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-          Turn on notifications
+          <span className="hidden sm:inline">Turn on notifications</span>
+          <span className="sm:hidden">Alerts</span>
         </button>
       ) : null}
-      <button type="button" onClick={() => window.location.reload()} className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">
-        <RefreshCw className="h-4 w-4" /> Refresh
+      <button type="button" onClick={() => window.location.reload()} aria-label="Refresh" className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">
+        <RefreshCw className="h-4 w-4" /> <span className="hidden sm:inline">Refresh</span>
       </button>
     </div>
   );
