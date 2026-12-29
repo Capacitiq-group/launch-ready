@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/legacy/components/layout";
 import { supabase } from "@/legacy/lib/supabase";
+import { Notifier } from "@/components/notifier";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -8,5 +9,5 @@ export const Route = createFileRoute("/_authenticated")({
     const { data: { user }, error } = await supabase.auth.getUser();
     if (error || !user) throw redirect({ to: "/auth" });
   },
-  component: () => <AppShell><Outlet /></AppShell>,
+  component: () => <AppShell><Notifier /><Outlet /></AppShell>,
 });
