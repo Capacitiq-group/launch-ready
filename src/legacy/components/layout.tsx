@@ -69,7 +69,7 @@ function notificationTarget(n: NotificationRow): string | null {
   return null;
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, toolbar }: { children: ReactNode; toolbar?: ReactNode }) {
   const { me, members, unreadMessages, unreadNotifications, notifications, memberById, albums, markNotificationsRead, realtimeState } = useData();
   const navigate = useNavigate();
   const location = useLocation();
@@ -92,6 +92,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const title = location.pathname === '/dashboard' ? 'Home' : NAV.find((n) => (n.end ? location.pathname === n.to : location.pathname.startsWith(n.to)))?.label ?? 'Our Little Space';
 
+  // Chat fills the screen and scrolls inside itself; other pages scroll normally.
+  const isChat = location.pathname.startsWith('/chat');
+
   const openNotification = (n: NotificationRow) => {
     const target = notificationTarget(n);
     setPanelOpen(false);
@@ -99,7 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-dvh">
+    <div className={cx('flex', isChat ? 'h-dvh overflow-hidden' : 'min-h-dvh')}>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-pink/60 bg-white/70 px-4 py-6 lg:flex">
         <NavLink to="/" className="px-3">
@@ -145,7 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-bg/85 px-4 py-3 backdrop-blur-md lg:px-8">
           <div className="flex items-center gap-3 lg:hidden">
@@ -155,6 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <h1 className="hidden font-display text-[22px] font-semibold text-ink lg:block">{title}</h1>
           <div className="flex items-center gap-2">
+            {toolbar}
             {realtimeState === 'offline' ? (
               <span className="hidden items-center gap-1.5 rounded-full bg-cream px-3 py-1 text-[12px] font-semibold text-muted sm:inline-flex" title="Live updates are reconnecting">
                 <WifiOff className="h-3.5 w-3.5" /> Reconnecting…
@@ -221,8 +225,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-4 pb-28 pt-5 lg:px-8 lg:pb-12 lg:pt-8">
-          <div className="mx-auto w-full max-w-5xl">{children}</div>
+        <main className={cx('flex-1', isChat ? 'flex min-h-0 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : 'px-4 pb-28 pt-5 lg:px-8 lg:pb-12 lg:pt-8')}>
+          <div className={isChat ? 'min-h-0 w-full flex-1' : 'mx-auto w-full max-w-5xl'}>{children}</div>
         </main>
 
         {/* Mobile bottom nav */}
