@@ -1429,7 +1429,7 @@ export function ChatPage() {
             </div>
           ) : null}
         </div>
-        <button type="button" title={recording ? 'Stop recording' : 'Record voice message'} onClick={recording ? stopRecording : () =>
+                <button type="button" title={recording ? 'Stop recording' : 'Record voice message'} onClick={recording ? stopRecording : () => void startRecording()} style={{ border: 'none', background: recording ? '#fbe9eb' : '#faf4ec', color: recording ? '#b83b4a' : '#3a3038', borderRadius: '999px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           {recording ? <span>⏹</span> : <Icon src={ICONS.mic} />}
         </button>
         <button type="submit" className="send-button" aria-label="Send" disabled={sending || !text.trim()} style={{ border: 'none', background: sending || !text.trim() ? '#e7c7cf' : '#c96f82', color: '#ffffff', borderRadius: '999px', width: '38px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: sending || !text.trim() ? 'default' : 'pointer' }}>
