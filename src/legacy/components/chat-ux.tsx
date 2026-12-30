@@ -21,6 +21,32 @@ export function VoicePlayer({ src, seed, duration }: { src: string; seed: string
     const d = audio.current?.duration;
     if (d && Number.isFinite(d)) setLength(d);
   };
+  const [fixed, setFixed] = useState('');
+  useEffect(() => () => { if (fixed) URL.revokeObjectURL(fixed); }, [fixed]);
+  // When the browser rejects the link, download the file, label it by what is really inside and try again.
+  const rescue = async () => {
+    let detail = 'download blocked';
+    try {
+      const res = await fetch(src);
+      detail = `download ${res.status}`;
+      if (!res.ok) throw new Error();
+      const bytes = await res.arrayBuffer();
+      const head = String.fromCharCode(...new Uint8Array(bytes.slice(0, 12)));
+      const type = head.slice(4, 8) === 'ftyp' ? 'audio/mp4' : head.startsWith('\x1aE\xdf\xa3') ? 'audio/webm' : head.startsWith('OggS') ? 'audio/ogg' : '';
+      detail = `${type || res.headers.get('content-type') || 'unknown type'}, ${Math.ceil(bytes.byteLength / 1024)} KB`;
+      const a = audio.current;
+      if (!a || !type) throw new Error();
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
+      setFixed(url);
+      a.src = url;
+      a.playbackRate = rate;
+      await a.play();
+      setFailed('');
+    } catch (err) {
+      if ((err as Error).name === 'NotAllowedError') setFailed(''); // ready: the next tap plays it
+      else setFailed(detail);
+    }
+  };
   const toggle = () => {
     const a = audio.current;
     if (!a) return;
@@ -28,11 +54,11 @@ export function VoicePlayer({ src, seed, duration }: { src: string; seed: string
     document.querySelectorAll('audio').forEach((other) => other.pause());
     a.playbackRate = rate;
     setFailed('');
-    void a.play().catch((err: Error) => setFailed(err.name));
+    void a.play().catch(() => void rescue());
   };
   return (
     <div className="ols-voice flex items-center gap-2" data-noswipe>
-      <audio ref={audio} src={src} preload="metadata" onLoadedMetadata={readLength} onDurationChange={readLength}
+      <audio ref={audio} src={fixed || src} preload="metadata" onLoadedMetadata={readLength} onDurationChange={readLength}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setTime(0)}
         onError={() => setFailed(`media error ${audio.current?.error?.code ?? ''}`)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} />
