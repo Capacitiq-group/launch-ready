@@ -1,6 +1,6 @@
 // Home: next countdown, shortcuts, welcome card and the latest messages.
 import { Link } from '@/legacy/router-compat';
-import { ArrowRight, BarChart3, CalendarDays, Gift, HeartHandshake, MapPin } from 'lucide-react';
+import { ArrowRight, CalendarDays, Gift, HeartHandshake, MapPin } from 'lucide-react';
 import { useData, useLatestMessages } from '../lib/data';
 import { useCountdowns, when } from '../lib/countdown';
 import { Avatar, AvatarStack } from '../components/ui';
@@ -10,7 +10,6 @@ import { firstWord, shortDate, snippet } from '../lib/utils';
 const SHORTCUTS = [
   { to: '/countdowns', label: 'Countdowns', icon: CalendarDays },
   { to: '/prayers', label: 'Prayers', icon: HeartHandshake },
-  { to: '/polls', label: 'Polls', icon: BarChart3 },
   { to: '/wishlists', label: 'Wishes', icon: Gift },
 ];
 
@@ -32,7 +31,7 @@ export function HomePage() {
         </span>
       </Link>
 
-      <div className="grid grid-cols-4 gap-3 md:col-span-2 md:gap-6">
+      <div className="grid grid-cols-3 gap-3 md:col-span-2 md:gap-6">
         {SHORTCUTS.map((s) => (
           <Link key={s.to} to={s.to} className="flex flex-col items-center gap-2 rounded-3xl bg-pink py-5 text-ink transition active:scale-95">
             <s.icon className="h-7 w-7 text-rose-ink" strokeWidth={1.7} />
