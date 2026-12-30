@@ -16,6 +16,7 @@ export const SearchIcon = icon('v1798612052/IMG-20261230-WA0027_uugorv');
 export const PrayerIcon = icon('v1798612477/IMG-20261230-WA0029_mpjhdn');
 export const BellIcon = icon('v1798612477/IMG-20261230-WA0030_lwkpl7');
 export const SettingsIcon = icon('v1798612477/IMG-20261230-WA0028_nvprw1');
+export const MediaIcon = icon('v1798609255/IMG-20261230-WA0008_mevmlc');
 export const EmojiIcon = icon('v1798611139/IMG-20261230-WA0021_yin2um');
 
 export const STICKERS = [
