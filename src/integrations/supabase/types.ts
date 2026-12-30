@@ -107,6 +107,86 @@ export type Database = {
           },
         ]
       }
+      bingo_tiles: {
+        Row: {
+          color: string
+          done_by: string | null
+          font: string | null
+          goal: string
+          icon: string | null
+          image_path: string | null
+          position: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          done_by?: string | null
+          font?: string | null
+          goal?: string
+          icon?: string | null
+          image_path?: string | null
+          position: number
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          done_by?: string | null
+          font?: string | null
+          goal?: string
+          icon?: string | null
+          image_path?: string | null
+          position?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      countdowns: {
+        Row: {
+          day: string
+          id: string
+          title: string
+          yearly: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          id?: string
+          title: string
+          yearly?: boolean
+        }
+        Update: {
+          day?: string
+          id?: string
+          title?: string
+          yearly?: boolean
+        }
+        Relationships: []
+      }
+      deleted_message_bodies: {
+        Row: {
+          body: string
+          message_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          message_id: string
+        }
+        Update: {
+          body?: string
+          message_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deleted_message_bodies_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_logs: {
         Row: {
           created_at: string
@@ -142,6 +222,7 @@ export type Database = {
           invited_by: string | null
           role: string
           status: string
+          username: string | null
         }
         ComputedFields: never
         Insert: {
@@ -153,6 +234,7 @@ export type Database = {
           invited_by?: string | null
           role?: string
           status?: string
+          username?: string | null
         }
         Update: {
           accepted_at?: string | null
@@ -163,6 +245,7 @@ export type Database = {
           invited_by?: string | null
           role?: string
           status?: string
+          username?: string | null
         }
         Relationships: [
           {
@@ -321,6 +404,7 @@ export type Database = {
           role: string
           updated_at: string
           user_id: string
+          username: string | null
         }
         ComputedFields: never
         Insert: {
@@ -330,6 +414,7 @@ export type Database = {
           role?: string
           updated_at?: string
           user_id: string
+          username?: string | null
         }
         Update: {
           avatar_path?: string | null
@@ -338,6 +423,7 @@ export type Database = {
           role?: string
           updated_at?: string
           user_id?: string
+          username?: string | null
         }
         Relationships: []
       }
@@ -368,6 +454,42 @@ export type Database = {
           },
           {
             foreignKeyName: "message_media_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_pins: {
+        Row: {
+          duration_label: string | null
+          expires_at: string | null
+          id: string
+          message_id: string
+          pinned_at: string
+          pinned_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          duration_label?: string | null
+          expires_at?: string | null
+          id?: string
+          message_id: string
+          pinned_at?: string
+          pinned_by: string
+        }
+        Update: {
+          duration_label?: string | null
+          expires_at?: string | null
+          id?: string
+          message_id?: string
+          pinned_at?: string
+          pinned_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_pins_message_id_fkey"
             columns: ["message_id"]
             isOneToOne: false
             referencedRelation: "messages"
@@ -540,6 +662,319 @@ export type Database = {
           },
         ]
       }
+      outing_contributions: {
+        Row: {
+          amount: number
+          id: string
+          note: string | null
+          outing_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          id?: string
+          note?: string | null
+          outing_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          id?: string
+          note?: string | null
+          outing_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outing_contributions_outing_id_fkey"
+            columns: ["outing_id"]
+            isOneToOne: false
+            referencedRelation: "outings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      outing_costs: {
+        Row: {
+          amount: number
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          id: string
+          is_completed: boolean
+          label: string
+          outing_id: string
+          paid_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          label: string
+          outing_id: string
+          paid_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          label?: string
+          outing_id?: string
+          paid_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outing_costs_outing_id_fkey"
+            columns: ["outing_id"]
+            isOneToOne: false
+            referencedRelation: "outings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      outing_itinerary: {
+        Row: {
+          created_at: string
+          done_at: string | null
+          done_by: string | null
+          id: string
+          is_done: boolean
+          location: string | null
+          notes: string | null
+          outing_id: string
+          scheduled_time: string | null
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          is_done?: boolean
+          location?: string | null
+          notes?: string | null
+          outing_id: string
+          scheduled_time?: string | null
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          is_done?: boolean
+          location?: string | null
+          notes?: string | null
+          outing_id?: string
+          scheduled_time?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outing_itinerary_outing_id_fkey"
+            columns: ["outing_id"]
+            isOneToOne: false
+            referencedRelation: "outings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      outings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          destination: string | null
+          end_at: string | null
+          id: string
+          notes: string | null
+          start_at: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          destination?: string | null
+          end_at?: string | null
+          id?: string
+          notes?: string | null
+          start_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          destination?: string | null
+          end_at?: string | null
+          id?: string
+          notes?: string | null
+          start_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      poll_votes: {
+        Row: {
+          choice: number
+          poll_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choice: number
+          poll_id: string
+          user_id?: string
+        }
+        Update: {
+          choice?: number
+          poll_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_votes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      polls: {
+        Row: {
+          allow_multiple: boolean
+          created_at: string
+          created_by: string
+          id: string
+          options: string[]
+          question: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow_multiple?: boolean
+          created_at?: string
+          created_by?: string
+          id?: string
+          options: string[]
+          question: string
+        }
+        Update: {
+          allow_multiple?: boolean
+          created_at?: string
+          created_by?: string
+          id?: string
+          options?: string[]
+          question?: string
+        }
+        Relationships: []
+      }
+      prayer_hearts: {
+        Row: {
+          prayer_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          prayer_id: string
+          user_id?: string
+        }
+        Update: {
+          prayer_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prayer_hearts_prayer_id_fkey"
+            columns: ["prayer_id"]
+            isOneToOne: false
+            referencedRelation: "prayers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prayers: {
+        Row: {
+          answered: boolean
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered?: boolean
+          body: string
+          created_at?: string
+          id?: string
+          kind: string
+          user_id?: string
+        }
+        Update: {
+          answered?: boolean
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           role: Database["public"]["Enums"]["app_role"]
@@ -553,6 +988,52 @@ export type Database = {
         Update: {
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      wishlist_items: {
+        Row: {
+          color: string | null
+          created_at: string
+          description: string | null
+          id: string
+          image_path: string | null
+          link_url: string | null
+          owner_id: string
+          price: number | null
+          size: string | null
+          store: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_path?: string | null
+          link_url?: string | null
+          owner_id: string
+          price?: number | null
+          size?: string | null
+          store?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_path?: string | null
+          link_url?: string | null
+          owner_id?: string
+          price?: number | null
+          size?: string | null
+          store?: string | null
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -581,6 +1062,7 @@ export type Database = {
           thumbnail_path: string
         }[]
       }
+      delete_outing: { Args: { p_id: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -615,12 +1097,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      restore_message: { Args: { p_message_id: string }; Returns: string }
       service_email_exists: { Args: { p_email: string }; Returns: boolean }
       service_require_role: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
       service_user_id_by_email: { Args: { p_email: string }; Returns: string }
+      soft_delete_message: {
+        Args: { p_message_id: string }
+        Returns: undefined
+      }
       unread_count: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
