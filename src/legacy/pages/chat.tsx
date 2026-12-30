@@ -1392,7 +1392,7 @@ export function ChatPage() {
         </DialogContent>
       </Dialog>
 
-      <div style={{ padding: '0 24px 10px', fontSize: '12px', color: '#5a4d57', textAlign: 'center' }}>
+            <div className={recording ? undefined : 'ols-hint-idle'} style={{ padding: '0 24px 10px', fontSize: '12px', color: '#5a4d57', textAlign: 'center' }}>
         {recording ? `Recording voice note… ${recordSeconds}s — tap stop to send` : 'Enter to send · Shift + Enter for a new line · Attach photos or videos with the image button'}
       </div>
     </div>
