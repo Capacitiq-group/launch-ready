@@ -21,9 +21,8 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4 md:grid md:max-w-none md:grid-cols-2 md:items-start md:gap-6 md:space-y-0">
-      <Link to="/countdowns" className="relative flex items-center gap-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#9a2a57] to-[#5e0a30] px-5 py-6 text-white shadow-lift md:col-span-2 md:px-8 md:py-8">
-        <span aria-hidden className="pointer-events-none absolute -right-2 -top-10 text-[190px] leading-none text-white/10">♡</span>
-        <span className="min-w-0 flex-1">
+      <Link to="/countdowns" className="relative flex items-center gap-4 overflow-hidden rounded-[28px] bg-cover bg-center px-5 py-6 text-white shadow-lift md:col-span-2 md:px-8 md:py-8" style={{ backgroundImage: 'linear-gradient(90deg, rgba(0,0,0,0.45), rgba(0,0,0,0.1)), url("https://res.cloudinary.com/dewvhnks3/image/upload/v1798615252/IMG-20261230-WA0043_wts7ih.jpg")' }}>
+        <span className="min-w-0 flex-1 [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">
           <span className="block truncate text-sm">{next ? next.title : 'Nothing coming up'}</span>
           <span className="block font-display text-[25px] font-semibold leading-tight">{next ? when(next.days) : 'Add a date'}</span>
         </span>
@@ -41,12 +40,10 @@ export function HomePage() {
         ))}
       </div>
 
-      <section className="relative overflow-hidden rounded-[28px] bg-white/80 p-6 shadow-card">
-        <span aria-hidden className="pointer-events-none absolute -right-3 -top-6 text-[170px] leading-none text-pink">♥</span>
-        <div className="relative">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-rose-ink">Our Little Space ♡</p>
+      <section className="relative overflow-hidden rounded-[28px] bg-cover bg-center p-6 shadow-card" style={{ backgroundImage: 'url("https://res.cloudinary.com/dewvhnks3/image/upload/v1798615252/IMG-20261230-WA0042_kdozbj.jpg")' }}>
+        <div className="relative [text-shadow:0_0_8px_#fff,0_0_3px_#fff]">
           <h1 className="mt-2 font-display text-[36px] font-semibold leading-tight text-ink">
-            Hi {me ? firstWord(me.display_name) : 'there'} <span className="text-rose">♡</span>
+            Hi {me ? firstWord(me.display_name) : 'there'}
           </h1>
           <p className="mt-1 max-w-[16rem] text-[15px] leading-relaxed text-ink/80">A little corner of the internet, just for us.</p>
           <div className="mt-4 flex items-center gap-3">
