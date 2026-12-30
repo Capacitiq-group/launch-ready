@@ -1,26 +1,27 @@
 // App shell: desktop sidebar, mobile bottom navigation, top bar with the
 // notification bell, and an install prompt once the browser offers one.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ElementType, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from '@/legacy/router-compat';
-import { Bell, Download, Home, MessageCircle, Search, Settings, Sparkles, WifiOff, CheckCheck, Heart, Reply, ImagePlus, Album, Grid3x3, Gift, MapPin, Timer, HeartHandshake } from 'lucide-react';
+import { Download, Home, MessageCircle, Search, Settings, Sparkles, WifiOff, CheckCheck, Heart, Reply, ImagePlus, Album, MapPin } from 'lucide-react';
+import { BellIcon, ChatIcon, CountdownIcon, GoalsIcon, HomeIcon, PrayerIcon, SearchIcon, SettingsIcon, WishIcon } from './icons';
 import { useData } from '../lib/data';
 import { Avatar, Badge } from './ui';
 import { cx, shortDate, snippet } from '../lib/utils';
 import type { NotificationRow } from '../lib/types';
 
-type NavItem = { to: string; label: string; icon: typeof Home; end?: boolean; mobile?: boolean };
+type NavItem = { to: string; label: string; icon: ElementType; end?: boolean; mobile?: boolean };
 
 const NAV: NavItem[] = [
-  { to: '/', label: 'Home', icon: Home, end: true, mobile: true },
-  { to: '/chat', label: 'Chat', icon: MessageCircle, mobile: true },
-  { to: '/goals', label: 'Goals', icon: Grid3x3, mobile: true },
-  { to: '/wishlists', label: 'Wish list', icon: Gift },
+  { to: '/', label: 'Home', icon: HomeIcon, end: true, mobile: true },
+  { to: '/chat', label: 'Chat', icon: ChatIcon, mobile: true },
+  { to: '/goals', label: 'Goals', icon: GoalsIcon, mobile: true },
+  { to: '/wishlists', label: 'Wish list', icon: WishIcon },
   { to: '/outings', label: 'Outings', icon: MapPin },
-  { to: '/countdowns', label: 'Countdowns', icon: Timer },
-  { to: '/prayers', label: 'Prayers', icon: HeartHandshake },
+  { to: '/countdowns', label: 'Countdowns', icon: CountdownIcon },
+  { to: '/prayers', label: 'Prayers', icon: PrayerIcon },
   { to: '/media', label: 'Media', icon: Album, mobile: true },
-  { to: '/search', label: 'Search', icon: Search, mobile: true },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/search', label: 'Search', icon: SearchIcon, mobile: true },
+  { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ];
 
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
@@ -172,7 +173,7 @@ export function AppShell({ children, toolbar }: { children: ReactNode; toolbar?:
                 aria-label={unreadNotifications ? `${unreadNotifications} unread notifications` : 'Notifications'}
                 aria-expanded={panelOpen}
               >
-                <Bell className="h-5 w-5" />
+                <BellIcon className="h-7 w-7" />
                 {unreadNotifications > 0 ? (
                   <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose px-1 text-[11px] font-bold text-white">{unreadNotifications > 99 ? '99+' : unreadNotifications}</span>
                 ) : null}
