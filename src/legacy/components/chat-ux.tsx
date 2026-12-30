@@ -10,6 +10,7 @@ export function VoicePlayer({ src, seed, duration }: { src: string; seed: string
   const [time, setTime] = useState(0);
   const [length, setLength] = useState(duration || 0);
   const [rate, setRate] = useState(1);
+  const [failed, setFailed] = useState('');
   // Bar heights come from the file name: a steady pattern, not the real sound levels.
   const bars = useMemo(() => {
     let h = 7;
@@ -26,12 +27,14 @@ export function VoicePlayer({ src, seed, duration }: { src: string; seed: string
     if (!a.paused) return a.pause();
     document.querySelectorAll('audio').forEach((other) => other.pause());
     a.playbackRate = rate;
-    void a.play().catch(() => setPlaying(false));
+    setFailed('');
+    void a.play().catch((err: Error) => setFailed(err.name));
   };
   return (
     <div className="ols-voice flex items-center gap-2" data-noswipe>
       <audio ref={audio} src={src} preload="metadata" onLoadedMetadata={readLength} onDurationChange={readLength}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setTime(0)}
+        onError={() => setFailed(`media error ${audio.current?.error?.code ?? ''}`)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} />
       <button type="button" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#a85670' }}>
         {playing ? <Pause size={18} stroke="#fff" fill="#fff" /> : <Play size={18} stroke="#fff" fill="#fff" />}
@@ -46,7 +49,7 @@ export function VoicePlayer({ src, seed, duration }: { src: string; seed: string
             <span key={i} style={{ width: '3px', height: `${h}px`, borderRadius: '3px', background: i / bars.length < done ? '#a85670' : '#dcb4c0' }} />
           ))}
         </div>
-        <div className="text-[11px]">{clock(playing || time ? time : length)}</div>
+        <div className="text-[11px]">{failed ? <a href={src} target="_blank" rel="noreferrer" className="underline">Can’t play ({failed}). Open file</a> : clock(playing || time ? time : length)}</div>
       </div>
       <button type="button" className="shrink-0 rounded-full bg-white/80 px-2 py-1 text-[11px] font-bold"
         onClick={() => {
@@ -62,7 +65,7 @@ export function VoicePlayer({ src, seed, duration }: { src: string; seed: string
 export function GestureRow({ onReply, className, style, children }: { onReply: () => void; className: string; style: CSSProperties; children: ReactNode }) {
   const row = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const g = useRef({ x: 0, y: 0, dx: 0, timer: 0, held: false, off: false });
+  const g = useRef({ x: 0, y: 0, dx: 0, timer: 0, held: false, off: false, still: false });
 
   useEffect(() => {
     if (!open) return;
@@ -76,8 +79,9 @@ export function GestureRow({ onReply, className, style, children }: { onReply: (
   const reset = () => { window.clearTimeout(g.current.timer); g.current.dx = 0; slide(0); };
   const start = (e: TouchEvent) => {
     const t = e.touches[0];
-    const off = Boolean((e.target as Element).closest('textarea, [data-noswipe], .ols-actions'));
-    g.current = { x: t.clientX, y: t.clientY, dx: 0, held: false, off, timer: 0 };
+    const off = Boolean((e.target as Element).closest('textarea, .ols-actions, .ols-more'));
+    const still = Boolean((e.target as Element).closest('[data-noswipe]')); // dragging the waveform is not a swipe
+    g.current = { x: t.clientX, y: t.clientY, dx: 0, held: false, off, still, timer: 0 };
     if (!off) g.current.timer = window.setTimeout(() => { g.current.held = true; setOpen(true); navigator.vibrate?.(15); }, 450);
   };
   const move = (e: TouchEvent) => {
@@ -87,6 +91,7 @@ export function GestureRow({ onReply, className, style, children }: { onReply: (
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
     window.clearTimeout(g.current.timer);
     if (Math.abs(dy) > Math.abs(dx)) { g.current.off = true; return reset(); }
+    if (g.current.still) return;
     g.current.dx = Math.max(0, Math.min(dx, 80));
     slide(g.current.dx);
   };
@@ -101,6 +106,7 @@ export function GestureRow({ onReply, className, style, children }: { onReply: (
       onContextMenu={(e) => { if (window.matchMedia('(hover: none)').matches) e.preventDefault(); }}
       onClick={(e) => { if ((e.target as Element).closest('.ols-actions')) setOpen(false); }}>
       {children}
+      <button type="button" className="ols-more" aria-label="Message options" aria-expanded={open} onClick={() => setOpen((v) => !v)}>⋯</button>
     </div>
   );
 }
