@@ -17,10 +17,14 @@ import { Route as JoinRouteImport } from './routes/join'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
+import { Route as AuthenticatedCountdownsRouteImport } from './routes/_authenticated/countdowns'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated/media'
 import { Route as AuthenticatedMemoriesRouteRouteImport } from './routes/_authenticated/memories/route'
 import { Route as AuthenticatedOutingsRouteImport } from './routes/_authenticated/outings'
+import { Route as AuthenticatedPollsRouteImport } from './routes/_authenticated/polls'
+import { Route as AuthenticatedPrayersRouteImport } from './routes/_authenticated/prayers'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWishlistsRouteImport } from './routes/_authenticated/wishlists'
@@ -68,9 +72,19 @@ const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
   path: '/chat',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCountdownsRoute = AuthenticatedCountdownsRouteImport.update({
+  id: '/countdowns',
+  path: '/countdowns',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGoalsRoute = AuthenticatedGoalsRouteImport.update({
+  id: '/goals',
+  path: '/goals',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMediaRoute = AuthenticatedMediaRouteImport.update({
@@ -87,6 +101,16 @@ const AuthenticatedMemoriesRouteRoute =
 const AuthenticatedOutingsRoute = AuthenticatedOutingsRouteImport.update({
   id: '/outings',
   path: '/outings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPollsRoute = AuthenticatedPollsRouteImport.update({
+  id: '/polls',
+  path: '/polls',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPrayersRoute = AuthenticatedPrayersRouteImport.update({
+  id: '/prayers',
+  path: '/prayers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
@@ -137,9 +161,13 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/memories': typeof AuthenticatedMemoriesRouteRouteWithChildren
   '/chat': typeof AuthenticatedChatRoute
+  '/countdowns': typeof AuthenticatedCountdownsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/goals': typeof AuthenticatedGoalsRoute
   '/media': typeof AuthenticatedMediaRoute
   '/outings': typeof AuthenticatedOutingsRoute
+  '/polls': typeof AuthenticatedPollsRoute
+  '/prayers': typeof AuthenticatedPrayersRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wishlists': typeof AuthenticatedWishlistsRoute
@@ -156,9 +184,13 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/countdowns': typeof AuthenticatedCountdownsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/goals': typeof AuthenticatedGoalsRoute
   '/media': typeof AuthenticatedMediaRoute
   '/outings': typeof AuthenticatedOutingsRoute
+  '/polls': typeof AuthenticatedPollsRoute
+  '/prayers': typeof AuthenticatedPrayersRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wishlists': typeof AuthenticatedWishlistsRoute
@@ -178,9 +210,13 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/_authenticated/memories': typeof AuthenticatedMemoriesRouteRouteWithChildren
   '/_authenticated/chat': typeof AuthenticatedChatRoute
+  '/_authenticated/countdowns': typeof AuthenticatedCountdownsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/goals': typeof AuthenticatedGoalsRoute
   '/_authenticated/media': typeof AuthenticatedMediaRoute
   '/_authenticated/outings': typeof AuthenticatedOutingsRoute
+  '/_authenticated/polls': typeof AuthenticatedPollsRoute
+  '/_authenticated/prayers': typeof AuthenticatedPrayersRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/wishlists': typeof AuthenticatedWishlistsRoute
@@ -200,9 +236,13 @@ export interface FileRouteTypes {
     | '/setup'
     | '/memories'
     | '/chat'
+    | '/countdowns'
     | '/dashboard'
+    | '/goals'
     | '/media'
     | '/outings'
+    | '/polls'
+    | '/prayers'
     | '/search'
     | '/settings'
     | '/wishlists'
@@ -219,9 +259,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/chat'
+    | '/countdowns'
     | '/dashboard'
+    | '/goals'
     | '/media'
     | '/outings'
+    | '/polls'
+    | '/prayers'
     | '/search'
     | '/settings'
     | '/wishlists'
@@ -240,9 +284,13 @@ export interface FileRouteTypes {
     | '/setup'
     | '/_authenticated/memories'
     | '/_authenticated/chat'
+    | '/_authenticated/countdowns'
     | '/_authenticated/dashboard'
+    | '/_authenticated/goals'
     | '/_authenticated/media'
     | '/_authenticated/outings'
+    | '/_authenticated/polls'
+    | '/_authenticated/prayers'
     | '/_authenticated/search'
     | '/_authenticated/settings'
     | '/_authenticated/wishlists'
@@ -321,11 +369,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedChatRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/countdowns': {
+      id: '/_authenticated/countdowns'
+      path: '/countdowns'
+      fullPath: '/countdowns'
+      preLoaderRoute: typeof AuthenticatedCountdownsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/goals': {
+      id: '/_authenticated/goals'
+      path: '/goals'
+      fullPath: '/goals'
+      preLoaderRoute: typeof AuthenticatedGoalsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/media': {
@@ -347,6 +409,20 @@ declare module '@tanstack/react-router' {
       path: '/outings'
       fullPath: '/outings'
       preLoaderRoute: typeof AuthenticatedOutingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/polls': {
+      id: '/_authenticated/polls'
+      path: '/polls'
+      fullPath: '/polls'
+      preLoaderRoute: typeof AuthenticatedPollsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/prayers': {
+      id: '/_authenticated/prayers'
+      path: '/prayers'
+      fullPath: '/prayers'
+      preLoaderRoute: typeof AuthenticatedPrayersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/search': {
@@ -435,9 +511,13 @@ const AuthenticatedMemoriesRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedMemoriesRouteRoute: typeof AuthenticatedMemoriesRouteRouteWithChildren
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
+  AuthenticatedCountdownsRoute: typeof AuthenticatedCountdownsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRoute
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
   AuthenticatedOutingsRoute: typeof AuthenticatedOutingsRoute
+  AuthenticatedPollsRoute: typeof AuthenticatedPollsRoute
+  AuthenticatedPrayersRoute: typeof AuthenticatedPrayersRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWishlistsRoute: typeof AuthenticatedWishlistsRoute
@@ -446,9 +526,13 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMemoriesRouteRoute: AuthenticatedMemoriesRouteRouteWithChildren,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
+  AuthenticatedCountdownsRoute: AuthenticatedCountdownsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedGoalsRoute: AuthenticatedGoalsRoute,
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
   AuthenticatedOutingsRoute: AuthenticatedOutingsRoute,
+  AuthenticatedPollsRoute: AuthenticatedPollsRoute,
+  AuthenticatedPrayersRoute: AuthenticatedPrayersRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWishlistsRoute: AuthenticatedWishlistsRoute,
