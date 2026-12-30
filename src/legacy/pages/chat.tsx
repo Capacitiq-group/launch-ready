@@ -988,8 +988,10 @@ export function ChatPage() {
       const live = stream;
       const release = () => live.getTracks().forEach((track) => track.stop());
       if (!mountedRef.current) return release();
-      // AAC in MP4 plays on both iPhone and Android, so it is tried first.
-      const mimeType = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
+            // iPhones record with the WebM-first order that worked before; MP4 capture came back empty.
+      // Other phones keep MP4 first, which is working for them.
+      const isApple = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+      const mimeType = (isApple ? ['audio/webm', 'audio/mp4'] : ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'])
         .find((type) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type)) ?? '';
       const recorder = mimeType ? new MediaRecorder(live, { mimeType }) : new MediaRecorder(live);
       const chunks: Blob[] = [];
@@ -1016,7 +1018,9 @@ export function ChatPage() {
         // iPhones can hand over the last of the audio just after "stop".
         window.setTimeout(send, 300);
       };
-      recorder.start(1000);
+            // iPhones also go back to collecting the audio once, at the end.
+      if (isApple) recorder.start();
+      else recorder.start(1000);
       clockRef.current = { startedAt: Date.now(), pausedAt: 0, pausedMs: 0, discard: false };
       setRecordSeconds(0);
       setPaused(false);
