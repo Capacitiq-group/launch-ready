@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ElementType, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from '@/legacy/router-compat';
 import { Download, Home, MessageCircle, Search, Settings, Sparkles, WifiOff, CheckCheck, Heart, Reply, ImagePlus, Album, MapPin } from 'lucide-react';
-import { BellIcon, ChatIcon, CountdownIcon, GoalsIcon, HomeIcon, PrayerIcon, SearchIcon, SettingsIcon, WishIcon } from './icons';
+import { MediaIcon, BellIcon, ChatIcon, CountdownIcon, GoalsIcon, HomeIcon, PrayerIcon, SearchIcon, SettingsIcon, WishIcon } from './icons';
 import { useData } from '../lib/data';
 import { Avatar, Badge } from './ui';
 import { cx, shortDate, snippet } from '../lib/utils';
@@ -19,7 +19,7 @@ const NAV: NavItem[] = [
   { to: '/outings', label: 'Outings', icon: MapPin },
   { to: '/countdowns', label: 'Countdowns', icon: CountdownIcon },
   { to: '/prayers', label: 'Prayers', icon: PrayerIcon },
-  { to: '/media', label: 'Media', icon: Album, mobile: true },
+  { to: '/media', label: 'Media', icon: MediaIcon, mobile: true },
   { to: '/search', label: 'Search', icon: SearchIcon, mobile: true },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ];
