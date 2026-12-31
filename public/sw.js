@@ -29,3 +29,4 @@ self.addEventListener('notificationclick', (event) => {
     if (client.navigate) await client.navigate(url).catch(() => undefined);
   })());
 });
+
