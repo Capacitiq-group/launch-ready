@@ -7,8 +7,19 @@ const icon = (name: string) =>
     return <img src={url(name)} alt="" className={`shrink-0 rounded-full object-cover ${className}`} />;
   };
 
+const imageIcon = (src: string) =>
+  function AppImageIcon({ className = '' }: { className?: string; strokeWidth?: number }) {
+    return <img src={src} alt="" className={`shrink-0 rounded-full object-cover ${className}`} />;
+  };
+
+const CHAT_ICON = '/__l5e/assets-v1/0a03567d-0486-4d66-86ee-93c7d8304636/chat-icon.jpg';
+const PLAY_ICON = '/__l5e/assets-v1/17e74450-4fad-44bb-b620-04db96434459/play-icon.jpg';
+const PAUSE_ICON = '/__l5e/assets-v1/ad95a45e-b2e2-47b0-b369-bf1a67b932d2/pause-icon.jpg';
+
 export const HomeIcon = icon('v1798612052/IMG-20261230-WA0023_1_cmobvo');
-export const ChatIcon = icon('v1798612787/IMG-20261230-WA0031_1_xl3sex');
+export const ChatIcon = imageIcon(CHAT_ICON);
+export const PlayIcon = imageIcon(PLAY_ICON);
+export const PauseIcon = imageIcon(PAUSE_ICON);
 export const GoalsIcon = icon('v1798612053/IMG-20261230-WA0024_1_ylqz6e');
 export const WishIcon = icon('v1798612053/IMG-20261230-WA0025_x9nurp');
 export const CountdownIcon = icon('v1798612053/IMG-20261230-WA0026_1_j8jfwt');

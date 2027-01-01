@@ -1,6 +1,7 @@
 // Voice note player, swipe / long-press gestures and the preview shown before media is sent.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type TouchEvent } from 'react';
-import { Play, Pause, X, FileText } from 'lucide-react';
+import { X, FileText } from 'lucide-react';
+import { PauseIcon, PlayIcon } from './icons';
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -63,7 +64,7 @@ export function VoicePlayer({ src, seed, duration }: { src: string; seed: string
         onError={() => setFailed(`media error ${audio.current?.error?.code ?? ''}`)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} />
       <button type="button" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#a85670' }}>
-        {playing ? <Pause size={18} stroke="#fff" fill="#fff" /> : <Play size={18} stroke="#fff" fill="#fff" />}
+        {playing ? <PauseIcon className="h-6 w-6" /> : <PlayIcon className="h-6 w-6" />}
       </button>
       <div className="min-w-0 flex-1">
         <div role="slider" aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.round(length)} aria-valuenow={Math.round(time)} className="flex h-7 items-center justify-between"

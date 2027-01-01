@@ -19,15 +19,14 @@ import {
   Smile,
   Trash2,
   X,
-  Pause,
-  Play,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { PollCard, PollForm, usePolls } from '../components/polls';
 import { AttachMenu, Icon, ICONS, SpecialCard, mapUrl } from '../components/attach';
-import { EmojiIcon, STICKERS } from '../components/icons';
+import { EmojiIcon, PauseIcon, PlayIcon, STICKERS } from '../components/icons';
 import { GestureRow, SendPreview, VoicePlayer } from '../components/chat-ux';
 import { Dialog, DialogContent } from '../components/ui';
+import { detectRecordedAudioMime } from '../lib/recording';
 
 type Member = {
   user_id: string;
@@ -984,11 +983,15 @@ export function ChatPage() {
     setStartingMic(true);
     let stream: MediaStream | null = null;
     try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        throw new Error('NotSupportedError');
+      }
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const live = stream;
       const release = () => live.getTracks().forEach((track) => track.stop());
       if (!mountedRef.current) return release();
-            // iPhones record with the WebM-first order that worked before; MP4 capture came back empty.
+      // Keep the iPhone format preference that previously worked, then verify the
+      // resulting container before upload instead of trusting the declared MIME.
       // Other phones keep MP4 first, which is working for them.
       const isApple = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
       const mimeType = (isApple ? ['audio/webm', 'audio/mp4'] : ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'])
@@ -998,27 +1001,53 @@ export function ChatPage() {
       recordedChunksRef.current = chunks;
       mediaRecorderRef.current = recorder;
       recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-      const send = () => {
-        const track = live.getAudioTracks()[0];
-        const micState = `${track?.readyState ?? 'none'}${track?.muted ? ', muted' : ''}`;
+      let recorderFailed = false;
+      recorder.onerror = () => {
+        recorderFailed = true;
+        clearRecordTimer();
         release();
-        if (clockRef.current.discard) return;
-        const type = (recorder.mimeType || chunks[0]?.type || mimeType || 'audio/mp4').split(';')[0] ?? 'audio/mp4';
-        const blob = new Blob(chunks, { type });
+        mediaRecorderRef.current = null;
+        if (mountedRef.current) {
+          setRecording(false);
+          setPaused(false);
+          setError('Recording was interrupted. Please try again.');
+        }
+      };
+      const send = async () => {
+        try {
+          if (clockRef.current.discard) return;
+          const recorded = new Blob(chunks);
+          if (recorded.size === 0) {
+            if (mountedRef.current) setError('No audio was captured. Check microphone access and try again.');
+            return;
+          }
+          const header = new Uint8Array(await recorded.slice(0, 16).arrayBuffer());
+          const type = detectRecordedAudioMime(header, recorder.mimeType || chunks[0]?.type || mimeType);
+          if (!type) {
+            if (mountedRef.current) setError('This recording format could not be played. Please try recording again.');
+            return;
+          }
+          const blob = new Blob(chunks, { type });
         const seconds = Math.max(1, Math.round(spokenMs() / 1000));
-        // The details in brackets tell us why a phone captured nothing.
-        if (blob.size === 0) return setError(`Nothing was recorded. Please try again. (${type}, ${seconds}s, mic ${micState})`);
-        const ext = blob.type.includes('mp4') ? 'm4a' : 'webm';
-        void uploadAndSend(blob, `voice-${Date.now()}.${ext}`, 'audio', seconds);
+          const ext = type === 'audio/mp4' ? 'm4a' : type === 'audio/wav' ? 'wav' : type === 'audio/ogg' ? 'ogg' : 'webm';
+          await uploadAndSend(blob, `voice-${Date.now()}.${ext}`, 'audio', seconds);
+        } catch {
+          if (mountedRef.current) setError('The recording could not be prepared. Please try again.');
+        } finally {
+          release();
+          mediaRecorderRef.current = null;
+        }
       };
       recorder.onstop = () => {
         clearRecordTimer();
-        setRecording(false);
-        setPaused(false);
-        // iPhones can hand over the last of the audio just after "stop".
-        window.setTimeout(send, 300);
+        if (mountedRef.current) {
+          setRecording(false);
+          setPaused(false);
+        }
+        if (!recorderFailed) void send();
       };
-            // iPhones also go back to collecting the audio once, at the end.
+      // Avoid fragmented, timesliced MP4/WebM output on iOS; stop emits the final
+      // dataavailable event immediately before onstop, so no guessed delay is needed.
       if (isApple) recorder.start();
       else recorder.start(1000);
       clockRef.current = { startedAt: Date.now(), pausedAt: 0, pausedMs: 0, discard: false };
@@ -1032,7 +1061,9 @@ export function ChatPage() {
       const name = (err as Error)?.name || 'Error';
       setError(name === 'NotAllowedError'
         ? 'The microphone is blocked for this app. Allow it in your iPhone or browser settings, then reopen the app.'
-        : `Recording could not start (${name}).`);
+        : name === 'NotSupportedError'
+          ? 'Voice recording is not supported in this browser.'
+          : `Recording could not start (${name}).`);
     } finally {
       startingRef.current = false;
       setStartingMic(false);
@@ -1556,7 +1587,7 @@ export function ChatPage() {
           ) : null}
         </div>
         <button type="button" title={!recording ? 'Record voice message' : paused ? 'Continue recording' : 'Pause recording'} aria-label={!recording ? 'Record voice message' : paused ? 'Continue recording' : 'Pause recording'} disabled={startingMic} onPointerDown={(e) => e.preventDefault()} onClick={recording ? togglePause : () => void startRecording()} style={{ flexShrink: 0, touchAction: 'manipulation', border: 'none', background: recording ? '#fbe9eb' : '#faf4ec', color: recording ? '#b83b4a' : '#3a3038', borderRadius: '999px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-          {!recording ? <Icon src={ICONS.mic} /> : paused ? <Play size={18} /> : <Pause size={18} />}
+          {!recording ? <Icon src={ICONS.mic} /> : paused ? <PlayIcon className="h-5 w-5" /> : <PauseIcon className="h-5 w-5" />}
         </button>
         <button type={recording ? 'button' : 'submit'} onClick={recording ? (e) => { e.preventDefault(); stopRecording(); } : undefined} className="send-button" aria-label="Send" disabled={!recording && (sending || !text.trim())} style={{ border: 'none', background: !recording && (sending || !text.trim()) ? '#e7c7cf' : '#c96f82', color: '#ffffff', borderRadius: '999px', width: '38px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: !recording && (sending || !text.trim()) ? 'default' : 'pointer' }}>
           {sending ? <Loader2 size={17} className="animate-spin" /> : <Icon src={ICONS.send} size={38} />}
